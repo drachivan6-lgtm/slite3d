@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-Мастерская — текст и фото в 3D-модель для печати</title>
+<meta name="description" content="Бесплатно превращайте текст и фото в 3D-модели для печати: брелоки, таблички, литофании, силуэты. Скачать STL за минуту.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Comfortaa:wght@700&family=Lobster&family=Rubik+Mono+One&family=Russo+One&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+:root{--bg:#0d0f14;--panel:#161a22;--line:#262c38;--text:#e8ebf2;--mut:#8a93a6;--acc:#7c5cff;--acc2:#21d4a7;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line)}
+.logo{font-family:Unbounded,sans-serif;font-weight:800;font-size:20px;letter-spacing:.5px}
+.logo b{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header small{color:var(--mut)}
+.hero{padding:34px 28px 10px;max-width:1300px;margin:0 auto}
+.hero h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(24px,4vw,42px);margin:0 0 8px;line-height:1.15}
+.hero p{color:var(--mut);margin:0;max-width:640px}
+main{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px 28px 40px;max-width:1300px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:#0f1218;padding:4px;border-radius:12px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--mut);padding:10px 6px;border-radius:9px;font:600 13px Inter;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff}
+.mode{display:none}.mode.on{display:block}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+input[type=text],textarea,select{width:100%;background:#0f1218;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:15px Inter}
+textarea{resize:vertical;min-height:64px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row output{font:600 13px Inter;color:var(--text);min-width:58px;text-align:right}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--text)}
+.check input{accent-color:var(--acc);width:17px;height:17px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:700 15px Inter;cursor:pointer;margin-top:16px;background:linear-gradient(90deg,var(--acc),#9b7bff);color:#fff}
+.btn.alt{background:#232938;color:var(--text)}
+.btn:disabled{opacity:.5;cursor:wait}
+.ai{background:linear-gradient(135deg,#1d1838,#13202a);border:1px solid #3a2f73;border-radius:12px;padding:12px;margin-bottom:6px}
+.ai .t{font:700 14px Inter;margin-bottom:6px}
+.ai .msg{font-size:13px;color:#c9c1ff;margin-top:8px;min-height:1em}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut);cursor:pointer;font-size:14px}
+.drop.has{border-color:var(--acc2);color:var(--text)}
+.drop img{max-width:100%;max-height:140px;border-radius:8px;display:block;margin:8px auto 0}
+.view{position:sticky;top:16px;height:min(680px,calc(100vh - 32px));min-height:420px;padding:0;overflow:hidden}
+@media(max-width:900px){.view{position:relative;top:0;height:420px}}
+#c{width:100%;height:100%;display:block;position:absolute;inset:0}
+.stats{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mut);background:#0d0f14cc;padding:6px 10px;border-radius:8px}
+.dl{position:absolute;right:14px;bottom:12px;width:auto;margin:0;padding:12px 18px}
+.hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.4}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}
+.busy{position:absolute;top:14px;right:14px;font-size:13px;color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>3D</b>-Мастерская</div>
+  <small>текст и фото → STL для 3D-печати</small>
+</header>
+<section class="hero">
+  <h1>Превратите текст или фото в 3D-модель</h1>
+  <p>Брелоки с именем, таблички, силуэты и литофании. Настройте, покрутите модель и скачайте STL, готовый к печати. Бесплатно и без регистрации.</p>
+</section>
+<main>
+  <div class="panel">
+    <div class="tabs">
+      <button data-m="text" class="on">Текст</button>
+      <button data-m="sil">Силуэт</button>
+      <button data-m="lith">Литофания</button>
+    </div>
+
+    <div class="mode on" id="m-text">
+      <div class="ai">
+        <div class="t">✨ ИИ-помощник</div>
+        <textarea id="aiPrompt" placeholder="Например: брелок с именем Аня, шрифт покрасивее, 5 см"></textarea>
+        <button class="btn" id="aiGo" style="margin-top:8px;padding:10px">Сделать по описанию</button>
+        <div class="msg" id="aiMsg"></div>
+      </div>
+      <label>Текст</label>
+      <input type="text" id="t-text" value="Привет" maxlength="40">
+      <label>Шрифт</label>
+      <select id="t-font">
+        <option>Russo One</option><option>Rubik Mono One</option><option>Comfortaa</option>
+        <option>Lobster</option><option>Caveat</option><option>Arial Black</option>
+        <option>Impact</option><option>Georgia</option>
+      </select>
+      <label>Размер шрифта</label>
+      <div class="row"><input type="range" id="t-size" min="6" max="60" value="18"><output>18 мм</output></div>
+      <label>Высота букв</label>
+      <div class="row"><input type="range" id="t-height" min="0.6" max="10" step="0.2" value="2"><output>2 мм</output></div>
+      <div class="check"><input type="checkbox" id="t-base" checked><span>Подложка под текстом</span></div>
+      <label>Толщина подложки</label>
+      <div class="row"><input type="range" id="t-baseH" min="0.6" max="5" step="0.2" value="1.6"><output>1.6 мм</output></div>
+      <label>Отступ подложки</label>
+      <div class="row"><input type="range" id="t-pad" min="1" max="10" step="0.5" value="3"><output>3 мм</output></div>
+      <div class="check"><input type="checkbox" id="t-loop" checked><span>Петелька для брелока</span></div>
+    </div>
+
+    <div class="mode" id="m-sil">
+      <div class="drop" id="s-drop">Нажмите или перетащите картинку<br><small>лучше всего: тёмный рисунок на светлом фоне</small></div>
+      <input type="file" id="s-file" accept="image/*" hidden>
+      <label>Порог (что считать рисунком)</label>
+      <div class="row"><input type="range" id="s-thr" min="5" max="250" value="128"><output>128</output></div>
+      <div class="check"><input type="checkbox" id="s-inv"><span>Инвертировать (светлый рисунок на тёмном фоне)</span></div>
+      <label>Ширина модели</label>
+      <div class="row"><input type="range" id="s-w" min="20" max="200" value="80"><output>80 мм</output></div>
+      <label>Толщина</label>
+      <div class="row"><input type="range" id="s-h" min="1" max="10" step="0.2" value="3"><output>3 мм</output></div>
+      <div class="check"><input type="checkbox" id="s-loop"><span>Петелька для подвешивания</span></div>
+      <div class="hint">Подходит для логотипов, рисунков, контуров животных и снежинок. Мелкие детали тоньше 1 мм могут не напечататься.</div>
+    </div>
+
+    <div class="mode" id="m-lith">
+      <div class="drop" id="l-drop">Нажмите или перетащите фото</div>
+      <input type="file" id="l-file" accept="image/*" hidden>
+      <label>Ширина</label>
+      <div class="row"><input type="range" id="l-w" min="40" max="200" value="100"><output>100 мм</output></div>
+      <label>Минимальная толщина (светлые места)</label>
+      <div class="row"><input type="range" id="l-min" min="0.4" max="2" step="0.1" value="0.8"><output>0.8 мм</output></div>
+      <label>Максимальная толщина (тёмные места)</label>
+      <div class="row"><input type="range" id="l-max" min="1.5" max="6" step="0.1" value="3"><output>3 мм</output></div>
+      <div class="check"><input type="checkbox" id="l-frame" checked><span>Рамка по краю</span></div>
+      <div class="hint">Печатайте белым PLA, стоя, 100% заполнение. На просвет появится фото.</div>
+    </div>
+  </div>
+
+  <div class="panel view">
+    <canvas id="c"></canvas>
+    <div class="busy" id="busy"></div>
+    <div class="stats" id="stats">—</div>
+    <button class="btn dl" id="dl">⬇ Скачать STL</button>
+  </div>
+</main>
+<footer>3D-Мастерская · модели создаются прямо в браузере, файлы никуда не загружаются</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { traceMask, groupLoops } from './contours.js';
+import { surfaceMesh, stlBinary } from './mesh.js';
+
+const $ = id => document.getElementById(id);
+let mode = 'text';
+let current = null; // Float32Array triangles
+let silImg = null, lithImg = null;
+
+// ---------- 3D view ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x10131a);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 5000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334, 1.1));
+const dir = new THREE.DirectionalLight(0xffffff, 1.6); dir.position.set(1, -1.5, 2); scene.add(dir);
+const grid = new THREE.GridHelper(400, 40, 0x2b3242, 0x1c212c); grid.rotation.x = Math.PI / 2; scene.add(grid);
+const mat = new THREE.MeshStandardMaterial({ color: 0x9d86ff, roughness: .45, metalness: .05 });
+let mesh = null;
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas.parentElement);
+(function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+
+function show(tris, keepView) {
+  current = tris;
+  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
+  if (!tris || !tris.length) { $('stats').textContent = 'Пусто — добавьте текст или картинку'; return; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(tris, 3));
+  g.computeVertexNormals(); g.computeBoundingBox();
+  const b = g.boundingBox, c = new THREE.Vector3(); b.getCenter(c);
+  g.translate(-c.x, -c.y, -b.min.z);
+  mesh = new THREE.Mesh(g, mat); scene.add(mesh);
+  const s = new THREE.Vector3(); b.getSize(s);
+  $('stats').textContent = `${s.x.toFixed(1)} × ${s.y.toFixed(1)} × ${s.z.toFixed(1)} мм · ${(tris.length / 9).toLocaleString('ru')} треуг.`;
+  if (!keepView) {
+    const d = Math.max(s.x, s.y) * 1.5 + 20;
+    camera.position.set(0, -d * 0.8, d * 0.9); controls.target.set(0, 0, s.z / 2);
+  }
+}
+
+// ---------- helpers ----------
+function extrudeMask(mask, w, h, res, z0, z1, out, eps = 0.6) {
+  const groups = groupLoops(traceMask(mask, w, h, eps));
+  for (const gp of groups) {
+    const sh = new THREE.Shape(gp.outer.map(p => new THREE.Vector2(p[0] * res, p[1] * res)));
+    for (const ho of gp.holes) sh.holes.push(new THREE.Path(ho.map(p => new THREE.Vector2(p[0] * res, p[1] * res))));
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: z1 - z0, bevelEnabled: false, curveSegments: 1 });
+    geo.translate(0, 0, z0);
+    const p = geo.index ? geo.toNonIndexed().attributes.position.array : geo.attributes.position.array;
+    out.push(p); geo.dispose();
+  }
+}
+const concat = arrs => { let n = 0; arrs.forEach(a => n += a.length); const r = new Float32Array(n); let o = 0; arrs.forEach(a => { r.set(a, o); o += a.length; }); return r; };
+const val = id => parseFloat($(id).value);
+
+// ---------- TEXT ----------
+async function buildText(keep) {
+  const text = $('t-text').value.trim();
+  const font = $('t-font').value;
+  const size = val('t-size'), th = val('t-height'), base = $('t-base').checked;
+  const bh = val('t-baseH'), pad = val('t-pad'), loopOn = $('t-loop').checked;
+  if (!text) return show(null);
+  await document.fonts.load(`64px "${font}"`, text).catch(() => {});
+  let res = 0.12; // mm per px
+  const ctx0 = document.createElement('canvas').getContext('2d');
+  const fpx = () => size / res;
+  ctx0.font = `${fpx()}px "${font}"`;
+  let m = ctx0.measureText(text);
+  let tw = m.width * res, asc = (m.actualBoundingBoxAscent) * res, desc = (m.actualBoundingBoxDescent) * res;
+  const loopR = Math.max(3.5, Math.min(7, size * 0.3)), hole = loopR * 0.5;
+  const padUse = base ? pad : 0.5;
+  let W = tw + 2 * padUse + (loopOn ? loopR * 2 : 0) + 2, H = asc + desc + 2 * padUse + 2;
+  while ((W / res) * (H / res) > 2.2e6) { res *= 1.25; }
+  const cw = Math.ceil(W / res), ch = Math.ceil(H / res);
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const ctx = cv.getContext('2d');
+  ctx.font = `${size / res}px "${font}"`;
+  m = ctx.measureText(text);
+  const ox = (1 + padUse + (loopOn ? loopR * 2 : 0)) / res - m.actualBoundingBoxLeft * 0;
+  const oy = (1 + padUse) / res + m.actualBoundingBoxAscent;
+  const lx = (1 + loopR + (base ? 0 : 0.6)) / res, ly = ch / 2;
+  // base layer (gray 128)
+  if (base) {
+    ctx.fillStyle = 'rgb(128,128,128)'; ctx.strokeStyle = 'rgb(128,128,128)';
+    ctx.lineJoin = 'round'; ctx.lineWidth = pad * 2 / res;
+    ctx.fillText(text, ox, oy); ctx.strokeText(text, ox, oy);
+    if (loopOn) {
+      ctx.beginPath(); ctx.arc(lx, ly, loopR / res, 0, 7); ctx.fill();
+      ctx.fillRect(lx, ly - loopR * 0.8 / res, (loopR + pad) / res, loopR * 1.6 / res);
+    }
+  }
+  // text layer (white)
+  ctx.fillStyle = '#fff';
+  ctx.fillText(text, ox, oy);
+  if (loopOn && !base) {
+    ctx.beginPath(); ctx.arc(lx, ly, loopR / res, 0, 7); ctx.fill();
+    ctx.fillRect(lx, ly - loopR * 0.45 / res, (loopR + 1.2) / res, loopR * 0.9 / res);
+  }
+  if (loopOn) { ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(lx, ly, hole / res, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+  const img = ctx.getImageData(0, 0, cw, ch).data;
+  const mText = new Uint8Array(cw * ch), mBase = new Uint8Array(cw * ch);
+  for (let i = 0; i < cw * ch; i++) {
+    const v = img[i * 4 + 3] > 100 ? img[i * 4] : 0;
+    mText[i] = v > 200 ? 1 : 0; mBase[i] = v > 60 ? 1 : 0;
+  }
+  const out = [];
+  if (base) { extrudeMask(mBase, cw, ch, res, 0, bh, out); extrudeMask(mText, cw, ch, res, bh - 0.01, bh + th, out); }
+  else extrudeMask(mText, cw, ch, res, 0, th, out);
+  show(concat(out), keep);
+}
+
+// ---------- SILHOUETTE ----------
+function buildSil(keep) {
+  if (!silImg) return show(null);
+  const Wmm = val('s-w'), th = val('s-h'), thr = val('s-thr'), inv = $('s-inv').checked, loopOn = $('s-loop').checked;
+  let res = Math.max(0.15, Wmm / 700);
+  const iw = Math.round(Wmm / res), ih = Math.round(iw * silImg.height / silImg.width);
+  const extra = loopOn ? Math.round(9 / res) : 0;
+  const cv = document.createElement('canvas'); cv.width = iw; cv.height = ih + extra;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(silImg, 0, extra, iw, ih);
+  const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+  const mask = new Uint8Array(cv.width * cv.height);
+  for (let i = 0; i < mask.length; i++) {
+    if (i < extra * cv.width) continue;
+    const l = (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11);
+    mask[i] = (inv ? l > thr : l < thr) ? 1 : 0;
+  }
+  if (loopOn) {
+    // find top-most filled pixel near the centre column and attach a ring above it
+    let top = -1, cx = Math.round(iw / 2);
+    outer: for (let y = extra; y < cv.height; y++) for (let dx = 0; dx < iw / 2; dx++) {
+      for (const x of [cx - dx, cx + dx]) if (x >= 0 && x < iw && mask[y * iw + x]) { top = y; cx = x; break outer; }
+    }
+    if (top >= 0) {
+      const R = 3.5 / res, r = 1.7 / res, cy = top - R + 1 / res;
+      for (let y = 0; y < cv.height; y++) for (let x = 0; x < iw; x++) {
+        const dd = Math.hypot(x - cx, y - cy);
+        if ((dd <= R && dd >= r) || (y > cy && y <= top + 2 / res && Math.abs(x - cx) < 1.2 / res)) mask[y * iw + x] = dd < r ? 0 : 1;
+      }
+    }
+  }
+  const out = []; extrudeMask(mask, iw, cv.height, res, 0, th, out, 1.0);
+  show(concat(out), keep);
+}
+
+// ---------- LITHOPHANE ----------
+function buildLith(keep) {
+  if (!lithImg) return show(null);
+  const Wmm = val('l-w'), tmin = val('l-min'), tmax = Math.max(val('l-max'), tmin + 0.4), frame = $('l-frame').checked;
+  const res = 0.25;
+  const fr = frame ? Math.round(3 / res) : 0;
+  const iw = Math.round(Wmm / res) - 2 * fr, ih = Math.round(iw * lithImg.height / lithImg.width);
+  const cv = document.createElement('canvas'); cv.width = iw; cv.height = ih;
+  const ctx = cv.getContext('2d'); ctx.drawImage(lithImg, 0, 0, iw, ih);
+  const d = ctx.getImageData(0, 0, iw, ih).data;
+  const nx = iw + 2 * fr, ny = ih + 2 * fr, hv = new Float32Array(nx * ny).fill(tmax);
+  for (let y = 0; y < ih; y++) for (let x = 0; x < iw; x++) {
+    const k = (y * iw + x) * 4, l = (d[k] * .3 + d[k + 1] * .59 + d[k + 2] * .11) / 255;
+    hv[(y + fr) * nx + x + fr] = tmax - (tmax - tmin) * l;
+  }
+  show(surfaceMesh(hv, nx, ny, res), keep);
+}
+
+// ---------- wiring ----------
+let tmr = null;
+function rebuild(keep = true) {
+  clearTimeout(tmr);
+  $('busy').textContent = 'обновляю…';
+  tmr = setTimeout(async () => {
+    try {
+      if (mode === 'text') await buildText(keep);
+      else if (mode === 'sil') buildSil(keep);
+      else buildLith(keep);
+    } catch (e) { console.error(e); $('stats').textContent = 'Ошибка построения: ' + e.message; }
+    $('busy').textContent = '';
+  }, 180);
+}
+document.querySelectorAll('input[type=range]').forEach(r => {
+  const o = r.parentElement.querySelector('output');
+  const unit = o.textContent.replace(/[\d.,\s]/g, '');
+  const upd = () => o.textContent = r.value + (unit ? ' ' + unit : '');
+  r.addEventListener('input', () => { upd(); rebuild(); }); upd();
+});
+document.querySelectorAll('input[type=checkbox],select,#t-text').forEach(e => e.addEventListener('input', () => rebuild()));
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  mode = b.dataset.m;
+  document.querySelectorAll('.mode').forEach(m => m.classList.toggle('on', m.id === 'm-' + mode));
+  rebuild(false);
+});
+function setupDrop(dropId, fileId, set) {
+  const drop = $(dropId), file = $(fileId);
+  const load = f => {
+    if (!f || !f.type.startsWith('image/')) return;
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => { set(im); drop.classList.add('has'); drop.innerHTML = 'Картинка загружена — нажмите, чтобы заменить<img src="' + url + '">'; rebuild(false); };
+    im.src = url;
+  };
+  drop.onclick = () => file.click();
+  file.onchange = () => load(file.files[0]);
+  drop.ondragover = e => { e.preventDefault(); };
+  drop.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
+}
+setupDrop('s-drop', 's-file', im => silImg = im);
+setupDrop('l-drop', 'l-file', im => lithImg = im);
+
+$('dl').onclick = () => {
+  if (!current) return;
+  const name = mode === 'text' ? ($('t-text').value.trim().replace(/[^\p{L}\p{N}]+/gu, '_') || 'text') : (mode === 'sil' ? 'silhouette' : 'lithophane');
+  const blob = new Blob([stlBinary(current)], { type: 'model/stl' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.stl'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+// ---------- AI ----------
+const FONTS = [...$('t-font').options].map(o => o.value);
+$('aiGo').onclick = async () => {
+  const prompt = $('aiPrompt').value.trim();
+  if (!prompt) { $('aiMsg').textContent = 'Опишите, что хотите сделать 🙂'; return; }
+  $('aiGo').disabled = true; $('aiMsg').textContent = 'Думаю…';
+  try {
+    const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'ошибка сервера');
+    const p = j.params || {};
+    const setR = (id, v) => { if (typeof v === 'number' && isFinite(v)) { const e = $(id); e.value = Math.min(+e.max, Math.max(+e.min, v)); e.dispatchEvent(new Event('input')); } };
+    if (typeof p.text === 'string' && p.text.trim()) $('t-text').value = p.text.slice(0, 40);
+    if (FONTS.includes(p.font)) $('t-font').value = p.font;
+    setR('t-size', p.size); setR('t-height', p.height); setR('t-baseH', p.baseHeight); setR('t-pad', p.padding);
+    if (typeof p.base === 'boolean') $('t-base').checked = p.base;
+    if (typeof p.loop === 'boolean') $('t-loop').checked = p.loop;
+    $('aiMsg').textContent = p.reply || 'Готово! Можно подправить настройки вручную.';
+    rebuild(false);
+  } catch (e) {
+    $('aiMsg').textContent = 'ИИ сейчас недоступен (' + e.message + '). Настройте модель вручную ниже.';
+  }
+  $('aiGo').disabled = false;
+};
+
+resize(); rebuild(false);
+</script>
+</body>
+</html>
