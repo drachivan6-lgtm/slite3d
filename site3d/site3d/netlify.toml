@@ -20,3 +20,9 @@
   to = "/closed.html"
   status = 503
   force = true
+
+# Сайт скрыт от поисковиков (только для друзей по ссылке)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
