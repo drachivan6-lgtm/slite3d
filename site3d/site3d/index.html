@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D-Мастерская — текст и фото в 3D-модель для печати</title>
-<meta name="description" content="Бесплатно превращайте текст и фото в 3D-модели для печати: брелоки, таблички, литофании, силуэты. Скачать STL за минуту.">
+<title>3D-Мастерская — любая 3D-модель для печати по описанию</title>
+<meta name="description" content="Опишите словами — ИИ создаст 3D-модель с нуля и подготовит STL для печати. А также брелоки с текстом, силуэты из картинок и литофании. Бесплатно.">
+<meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Comfortaa:wght@700&family=Lobster&family=Rubik+Mono+One&family=Russo+One&family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Comfortaa:wght@700&family=Lobster&family=Rubik+Mono+One&family=Russo+One&family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -16,68 +17,162 @@
 } }
 </script>
 <style>
-:root{--bg:#0d0f14;--panel:#161a22;--line:#262c38;--text:#e8ebf2;--mut:#8a93a6;--acc:#7c5cff;--acc2:#21d4a7;--r:14px}
+:root{
+  --bg:#0b0d12;--bg2:#10131a;--panel:rgba(22,26,36,.78);--panel2:#141823;--line:#252b3a;--line2:#323a4e;
+  --text:#eef0f6;--mut:#8b93a7;--acc:#7c5cff;--acc2:#21d4a7;--acc3:#ff7ab6;--warn:#ffb44d;--r:18px
+}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line)}
-.logo{font-family:Unbounded,sans-serif;font-weight:800;font-size:20px;letter-spacing:.5px}
-.logo b{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-header small{color:var(--mut)}
-.hero{padding:34px 28px 10px;max-width:1300px;margin:0 auto}
-.hero h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(24px,4vw,42px);margin:0 0 8px;line-height:1.15}
-.hero p{color:var(--mut);margin:0;max-width:640px}
-main{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px 28px 40px;max-width:1300px;margin:0 auto}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.tabs{display:flex;gap:6px;margin-bottom:14px;background:#0f1218;padding:4px;border-radius:12px}
-.tabs button{flex:1;border:0;background:transparent;color:var(--mut);padding:10px 6px;border-radius:9px;font:600 13px Inter;cursor:pointer}
-.tabs button.on{background:var(--acc);color:#fff}
-.mode{display:none}.mode.on{display:block}
-label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
-input[type=text],textarea,select{width:100%;background:#0f1218;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:15px Inter}
-textarea{resize:vertical;min-height:64px}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:-20vh -10vw auto;height:80vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(40vw 30vh at 20% 30%,#7c5cff33,transparent 70%),radial-gradient(35vw 30vh at 80% 20%,#21d4a72a,transparent 70%),radial-gradient(30vw 25vh at 55% 60%,#ff7ab61c,transparent 70%)}
+a{color:var(--acc2)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;
+  background:rgba(11,13,18,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #ffffff0d}
+.logo{display:flex;align-items:center;gap:10px;font-family:Unbounded,sans-serif;font-weight:800;font-size:19px;letter-spacing:.3px}
+.logo i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:16px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 6px 20px #7c5cff55}
+.logo b{background:linear-gradient(90deg,#b7a6ff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header nav{display:flex;gap:18px;font-size:14px}
+header nav a{color:var(--mut);text-decoration:none}header nav a:hover{color:var(--text)}
+@media(max-width:700px){header nav{display:none}}
+.hero{padding:46px 28px 8px;max-width:1340px;margin:0 auto}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#cfc6ff;background:#7c5cff1f;border:1px solid #7c5cff55;padding:6px 12px;border-radius:99px;margin-bottom:16px}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc2);box-shadow:0 0 10px var(--acc2)}
+.hero h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(28px,4.6vw,54px);margin:0 0 14px;line-height:1.08;letter-spacing:-.5px;max-width:900px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#a993ff,var(--acc2) 55%,var(--acc3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:0;max-width:680px;font-size:17px;line-height:1.55}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.pills span{font-size:13px;color:var(--text);background:#ffffff08;border:1px solid var(--line);padding:7px 12px;border-radius:99px}
+main{display:grid;grid-template-columns:410px 1fr;gap:22px;padding:24px 28px 30px;max-width:1340px;margin:0 auto}
+@media(max-width:960px){main{grid-template-columns:1fr;padding:18px 14px}}
+.panel{background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 20px 60px #0006}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px;background:#0b0e14;padding:4px;border-radius:14px;border:1px solid var(--line)}
+.tabs button{border:0;background:transparent;color:var(--mut);padding:10px 4px;border-radius:10px;font:600 13px Inter;cursor:pointer;transition:.2s}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{background:linear-gradient(135deg,var(--acc),#946fff);color:#fff;box-shadow:0 4px 16px #7c5cff55}
+.mode{display:none}.mode.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+input[type=text],textarea,select{width:100%;background:#0b0e14;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px;font:15px Inter;transition:border .2s}
+input[type=text]:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc)}
+textarea{resize:vertical;min-height:64px;line-height:1.45}
 input[type=range]{width:100%;accent-color:var(--acc)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .row output{font:600 13px Inter;color:var(--text);min-width:58px;text-align:right}
-.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--text)}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--text);cursor:pointer}
 .check input{accent-color:var(--acc);width:17px;height:17px}
-.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:700 15px Inter;cursor:pointer;margin-top:16px;background:linear-gradient(90deg,var(--acc),#9b7bff);color:#fff}
-.btn.alt{background:#232938;color:var(--text)}
-.btn:disabled{opacity:.5;cursor:wait}
-.ai{background:linear-gradient(135deg,#1d1838,#13202a);border:1px solid #3a2f73;border-radius:12px;padding:12px;margin-bottom:6px}
-.ai .t{font:700 14px Inter;margin-bottom:6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:13px;padding:14px;font:700 15px Inter;cursor:pointer;margin-top:14px;
+  background:linear-gradient(135deg,var(--acc),#9b7bff);color:#fff;box-shadow:0 8px 24px #7c5cff44;transition:transform .15s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px #7c5cff66}
+.btn.alt{background:#1e2433;color:var(--text);box-shadow:none;border:1px solid var(--line2)}
+.btn.sm{padding:9px 12px;font-size:13px;margin-top:8px;width:auto}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.ai{background:linear-gradient(135deg,#1c1738ee,#10212aee);border:1px solid #3a2f73;border-radius:14px;padding:13px;margin-bottom:6px}
+.ai .t{font:700 14px Inter;margin-bottom:8px}
 .ai .msg{font-size:13px;color:#c9c1ff;margin-top:8px;min-height:1em}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut);cursor:pointer;font-size:14px}
+.drop{border:2px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;color:var(--mut);cursor:pointer;font-size:14px;transition:.2s}
+.drop:hover{border-color:var(--acc);color:var(--text)}
 .drop.has{border-color:var(--acc2);color:var(--text)}
 .drop img{max-width:100%;max-height:140px;border-radius:8px;display:block;margin:8px auto 0}
-.view{position:sticky;top:16px;height:min(680px,calc(100vh - 32px));min-height:420px;padding:0;overflow:hidden}
-@media(max-width:900px){.view{position:relative;top:0;height:420px}}
-#c{width:100%;height:100%;display:block;position:absolute;inset:0}
-.stats{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mut);background:#0d0f14cc;padding:6px 10px;border-radius:8px}
-.dl{position:absolute;right:14px;bottom:12px;width:auto;margin:0;padding:12px 18px}
-.hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.4}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}
-.busy{position:absolute;top:14px;right:14px;font-size:13px;color:var(--acc2)}
+.hint{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.45}
+/* --- free mode --- */
+.log{display:flex;flex-direction:column;gap:8px;max-height:230px;overflow:auto;margin-bottom:10px;scrollbar-width:thin}
+.log:empty{display:none}
+.bub{font-size:13.5px;line-height:1.45;padding:9px 12px;border-radius:13px;max-width:92%}
+.bub.me{align-self:flex-end;background:#7c5cff2e;border:1px solid #7c5cff55}
+.bub.ai{align-self:flex-start;background:#21d4a714;border:1px solid #21d4a740;color:#d9fff4;margin:0}
+.bub.err{align-self:flex-start;background:#ff7ab614;border:1px solid #ff7ab650;color:#ffd6e8}
+.bub b{display:block;font-size:12px;color:var(--acc2);margin-bottom:2px}
+.prompt-box{position:relative}
+.prompt-box textarea{min-height:92px;padding-bottom:12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{border:1px solid var(--line2);background:#ffffff06;color:var(--text);font:500 12.5px Inter;padding:6px 10px;border-radius:99px;cursor:pointer;transition:.15s}
+.chips button:hover{border-color:var(--acc);background:#7c5cff22}
+.fbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+.fbar .check{margin:0;font-size:13px}
+.linkbtn{background:none;border:0;color:var(--mut);font:500 13px Inter;cursor:pointer;padding:4px 0;text-decoration:underline dotted}
+.linkbtn:hover{color:var(--text)}
+details{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#0b0e1499}
+details summary{cursor:pointer;padding:10px 12px;font-size:13px;color:var(--mut);list-style:none}
+details summary::before{content:"‹/› ";color:var(--acc)}
+details[open] summary{border-bottom:1px solid var(--line)}
+#f-code{border:0;border-radius:0 0 12px 12px;min-height:220px;font:12.5px/1.5 "JetBrains Mono",ui-monospace,monospace;background:transparent;white-space:pre;tab-size:2}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+/* --- viewer --- */
+.view{position:sticky;top:78px;height:min(720px,calc(100vh - 100px));min-height:440px;padding:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1a1f2e,#0c0f16)}
+@media(max-width:960px){.view{position:relative;top:0;height:440px}}
+#c{width:100%;height:100%;display:block;position:absolute;inset:0;touch-action:none}
+.tool{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.tool button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:#0d1018cc;color:var(--text);cursor:pointer;font-size:15px;backdrop-filter:blur(6px)}
+.tool button.on{border-color:var(--acc);background:#7c5cff33}
+.tool .sw{width:22px;height:22px;border-radius:50%;margin:7px 2px;border:2px solid #fff3;padding:0}
+.tool .sw.on{border-color:#fff}
+.stats{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--mut);background:#0b0d12cc;backdrop-filter:blur(6px);padding:8px 12px;border-radius:10px;border:1px solid var(--line);max-width:calc(100% - 200px);line-height:1.5}
+.stats b{color:var(--text);font-weight:600}
+.stats .w{color:var(--warn)}
+.dl{position:absolute;right:12px;bottom:12px;width:auto;margin:0;padding:13px 20px}
+.busy{position:absolute;inset:0;display:none;place-items:center;background:#0b0d1288;backdrop-filter:blur(2px);z-index:3}
+.busy.on{display:grid}
+.busy div{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--text);font-size:14px}
+.spin{width:44px;height:44px;border-radius:50%;border:3px solid #ffffff1a;border-top-color:var(--acc2);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:600px){.stats{font-size:11.5px;max-width:calc(100% - 24px);bottom:66px;padding:6px 10px}.dl{left:12px;right:12px}.tool .sw{display:none}}
+.mini{position:absolute;top:14px;right:14px;font-size:13px;color:var(--acc2);z-index:2}
+/* --- info sections --- */
+.how{max-width:1340px;margin:10px auto 0;padding:10px 28px 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:860px){.how{grid-template-columns:1fr;padding:10px 14px}}
+.how div{background:#ffffff05;border:1px solid var(--line);border-radius:16px;padding:18px}
+.how h3{margin:0 0 6px;font:700 16px Unbounded,sans-serif}
+.how h3 span{color:var(--acc2);margin-right:8px}
+.how p{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:24px;border-top:1px solid #ffffff0a}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo"><b>3D</b>-Мастерская</div>
-  <small>текст и фото → STL для 3D-печати</small>
+  <div class="logo"><i>🧊</i><span><b>3D</b>-Мастерская</span></div>
+  <nav><a href="#app">Создать</a><a href="#how">Как это работает</a></nav>
 </header>
 <section class="hero">
-  <h1>Превратите текст или фото в 3D-модель</h1>
-  <p>Брелоки с именем, таблички, силуэты и литофании. Настройте, покрутите модель и скачайте STL, готовый к печати. Бесплатно и без регистрации.</p>
+  <div class="badge">Новое: модели с нуля по описанию</div>
+  <h1>Опишите словами — получите <em>3D-модель для печати</em></h1>
+  <p>ИИ придумает и построит модель с нуля: фигурки, вазы, органайзеры, подставки, шестерёнки, брелоки. Покрутите её, доработайте фразой «сделай выше» и скачайте готовый STL.</p>
+  <div class="pills"><span>🤖 ИИ строит с нуля</span><span>✏️ Доработка в диалоге</span><span>🧱 Цельный STL без дыр</span><span>🆓 Бесплатно, без регистрации</span></div>
 </section>
-<main>
+<main id="app">
   <div class="panel">
     <div class="tabs">
-      <button data-m="text" class="on">Текст</button>
+      <button data-m="free" class="on">✨ С нуля</button>
+      <button data-m="text">Текст</button>
       <button data-m="sil">Силуэт</button>
       <button data-m="lith">Литофания</button>
     </div>
 
-    <div class="mode on" id="m-text">
+    <div class="mode on" id="m-free">
+      <div class="log" id="f-log"></div>
+      <div class="prompt-box">
+        <textarea id="f-prompt" placeholder="Опишите, что напечатать. Например: «котик сидит на подушке, 6 см» или «органайзер для 6 ручек с отсеком для скрепок»"></textarea>
+      </div>
+      <button class="btn" id="f-go">✨ Создать модель</button>
+      <div class="fbar">
+        <label class="check" title="ИИ изменит текущую модель, а не начнёт заново"><input type="checkbox" id="f-refine"><span>Изменять текущую модель</span></label>
+        <button class="linkbtn" id="f-new">Начать заново</button>
+      </div>
+      <div class="chips" id="f-chips">
+        <button>🐱 Котик-фигурка</button><button>🏺 Спиральная ваза</button><button>📱 Подставка для телефона</button>
+        <button>✏️ Стакан для ручек</button><button>⚙️ Шестерёнка 30 зубьев</button><button>🌵 Кашпо-кактус</button>
+        <button>🔑 Брелок-сердце с именем Аня</button><button>🐙 Осьминожка</button>
+      </div>
+      <details id="f-det">
+        <summary>Код модели (для продвинутых)</summary>
+        <textarea id="f-code" spellcheck="false"></textarea>
+        <div style="padding:0 10px 10px"><button class="btn alt sm" id="f-run">▶ Собрать код</button></div>
+      </details>
+      <div class="hint">ИИ иногда ошибается — уточните фразой, например «уши больше», «дно толще», «добавь отверстие под шнурок».</div>
+    </div>
+
+    <div class="mode" id="m-text">
       <div class="ai">
         <div class="t">✨ ИИ-помощник</div>
         <textarea id="aiPrompt" placeholder="Например: брелок с именем Аня, шрифт покрасивее, 5 см"></textarea>
@@ -134,38 +229,60 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}
 
   <div class="panel view">
     <canvas id="c"></canvas>
-    <div class="busy" id="busy"></div>
+    <div class="tool">
+      <button id="v-reset" title="Сбросить вид">⟲</button>
+      <button id="v-spin" title="Автовращение">↻</button>
+      <button id="v-wire" title="Сетка треугольников">◇</button>
+      <button class="sw on" data-c="9d86ff" style="background:#9d86ff" title="Фиолетовый"></button>
+      <button class="sw" data-c="21d4a7" style="background:#21d4a7" title="Мятный"></button>
+      <button class="sw" data-c="ff8a3d" style="background:#ff8a3d" title="Оранжевый"></button>
+      <button class="sw" data-c="eeeeee" style="background:#eeeeee" title="Белый"></button>
+      <button class="sw" data-c="333844" style="background:#333844" title="Чёрный"></button>
+    </div>
+    <div class="mini" id="mini"></div>
+    <div class="busy" id="busy"><div><div class="spin"></div><span id="busyT">ИИ придумывает модель…</span></div></div>
     <div class="stats" id="stats">—</div>
     <button class="btn dl" id="dl">⬇ Скачать STL</button>
   </div>
 </main>
-<footer>3D-Мастерская · модели создаются прямо в браузере, файлы никуда не загружаются</footer>
+
+<section class="how" id="how">
+  <div><h3><span>01</span>Опишите</h3><p>Напишите обычными словами, что хотите напечатать и какого размера. Можно выбрать готовую идею из подсказок.</p></div>
+  <div><h3><span>02</span>Доработайте</h3><p>Крутите модель мышкой или пальцем. Не нравится деталь — попросите ИИ поправить, он изменит текущую модель.</p></div>
+  <div><h3><span>03</span>Печатайте</h3><p>Скачайте STL и откройте в слайсере (Creality Print, Cura, Orca). Размер и примерный вес пластика видны сразу.</p></div>
+</section>
+<footer>3D-Мастерская · модели собираются прямо в вашем браузере · ИИ на базе бесплатных открытых моделей</footer>
 
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { traceMask, groupLoops } from './contours.js';
 import { surfaceMesh, stlBinary } from './mesh.js';
 
 const $ = id => document.getElementById(id);
-let mode = 'text';
+let mode = 'free';
 let current = null; // Float32Array triangles
 let silImg = null, lithImg = null;
+const BED = [220, 220, 250]; // Creality Ender-3 и похожие
 
 // ---------- 3D view ----------
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x10131a);
-const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 5000);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 5000);
+camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x334, 1.1));
-const dir = new THREE.DirectionalLight(0xffffff, 1.6); dir.position.set(1, -1.5, 2); scene.add(dir);
-const grid = new THREE.GridHelper(400, 40, 0x2b3242, 0x1c212c); grid.rotation.x = Math.PI / 2; scene.add(grid);
-const mat = new THREE.MeshStandardMaterial({ color: 0x9d86ff, roughness: .45, metalness: .05 });
-let mesh = null;
+controls.enableDamping = true; controls.autoRotateSpeed = 1.6;
+scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x221d33, 1.0));
+const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(1.2, -1.6, 2.2); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fb4ff, 1.0); rim.position.set(-2, 2, 1); scene.add(rim);
+const grid = new THREE.GridHelper(400, 40, 0x2d3448, 0x1a1f2b); grid.rotation.x = Math.PI / 2; scene.add(grid);
+const mat = new THREE.MeshStandardMaterial({ color: 0x9d86ff, roughness: .42, metalness: .06, flatShading: false });
+const wireMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: .12 });
+let mesh = null, wire = null, wireOn = false, lastSize = [50, 50, 20];
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
@@ -174,23 +291,49 @@ function resize() {
 new ResizeObserver(resize).observe(canvas.parentElement);
 (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
 
-function show(tris, keepView) {
+function volumeOf(t) {
+  let v = 0;
+  for (let i = 0; i < t.length; i += 9) {
+    v += t[i] * (t[i + 4] * t[i + 8] - t[i + 5] * t[i + 7]) - t[i + 1] * (t[i + 3] * t[i + 8] - t[i + 5] * t[i + 6]) + t[i + 2] * (t[i + 3] * t[i + 7] - t[i + 4] * t[i + 6]);
+  }
+  return Math.abs(v / 6);
+}
+function frame(s) {
+  const d = Math.max(s[0], s[1], s[2] * 1.2) * 1.6 + 20;
+  camera.position.set(d * 0.55, -d * 0.85, d * 0.7); controls.target.set(0, 0, s[2] / 2);
+}
+function show(tris, keepView, extra = '') {
   current = tris;
-  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
-  if (!tris || !tris.length) { $('stats').textContent = 'Пусто — добавьте текст или картинку'; return; }
+  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh = null; }
+  if (wire) { scene.remove(wire); wire = null; }
+  if (!tris || !tris.length) { $('stats').textContent = 'Пусто — опишите модель или добавьте текст/картинку'; return; }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(tris, 3));
   g.computeVertexNormals(); g.computeBoundingBox();
   const b = g.boundingBox, c = new THREE.Vector3(); b.getCenter(c);
   g.translate(-c.x, -c.y, -b.min.z);
-  mesh = new THREE.Mesh(g, mat); scene.add(mesh);
-  const s = new THREE.Vector3(); b.getSize(s);
-  $('stats').textContent = `${s.x.toFixed(1)} × ${s.y.toFixed(1)} × ${s.z.toFixed(1)} мм · ${(tris.length / 9).toLocaleString('ru')} треуг.`;
-  if (!keepView) {
-    const d = Math.max(s.x, s.y) * 1.5 + 20;
-    camera.position.set(0, -d * 0.8, d * 0.9); controls.target.set(0, 0, s.z / 2);
-  }
+  // плавное освещение на кривых поверхностях, острые рёбра остаются острыми
+  let ng = g;
+  if (tris.length / 9 < 700000) { try { ng = toCreasedNormals(g, Math.PI / 5.5); } catch { ng = g; } }
+  mesh = new THREE.Mesh(ng, mat); scene.add(mesh);
+  wire = new THREE.Mesh(ng, wireMat); wire.visible = wireOn; scene.add(wire);
+  const sv = new THREE.Vector3(); b.getSize(sv);
+  const s = [sv.x, sv.y, sv.z]; lastSize = s;
+  const vol = volumeOf(tris) / 1000; // см³
+  const grams = vol * 1.24;
+  const fits = s[0] <= BED[0] && s[1] <= BED[1] && s[2] <= BED[2];
+  $('stats').innerHTML = `<b>${s[0].toFixed(1)} × ${s[1].toFixed(1)} × ${s[2].toFixed(1)} мм</b> · ${(tris.length / 9).toLocaleString('ru')} треуг.<br>` +
+    `≈ ${grams < 10 ? grams.toFixed(1) : Math.round(grams)} г PLA сплошной, ≈ ${Math.max(1, Math.round(grams * 0.45))} г при 15% заполнении` +
+    (fits ? '' : `<br><span class="w">⚠ Больше стола 220×220×250 — уменьшите масштаб в слайсере</span>`) + extra;
+  if (!keepView) frame(s);
 }
+$('v-reset').onclick = () => frame(lastSize);
+$('v-spin').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('on', controls.autoRotate); };
+$('v-wire').onclick = e => { wireOn = !wireOn; if (wire) wire.visible = wireOn; e.currentTarget.classList.toggle('on', wireOn); };
+document.querySelectorAll('.tool .sw').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tool .sw').forEach(x => x.classList.toggle('on', x === b));
+  mat.color.set('#' + b.dataset.c);
+});
 
 // ---------- helpers ----------
 function extrudeMask(mask, w, h, res, z0, z1, out, eps = 0.6) {
@@ -317,18 +460,136 @@ function buildLith(keep) {
   show(surfaceMesh(hv, nx, ny, res), keep);
 }
 
+
+// ---------- FREE (с нуля) ----------
+const DEFAULT_CODE = `// Спиральная ваза — пример. Опишите свою модель выше, и ИИ напишет код.
+const outer = twist(starPoints(9, 45, 38), 160, 90, 0.8);
+const inner = twist(starPoints(9, 42.5, 35.5), 160, 90, 0.8);
+const bottom = outer.and(box(200, 200, 2.5).move(0, 0, 1.25));
+return outer.cut(inner).plus(bottom);`;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+let freeCode = store.get('s3d_code', DEFAULT_CODE);
+let freeTitle = store.get('s3d_title', 'vaza');
+let freeMeta = null; // последний результат сборки
+$('f-code').value = freeCode;
+
+let worker = null, wid = 0, wCount = 0;
+const pending = new Map();
+function getWorker() {
+  if (!worker || wCount > 25) {
+    if (worker) worker.terminate();
+    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    wCount = 0;
+    worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); p(e.data); } };
+    worker.onerror = e => { for (const [id, p] of pending) p({ ok: false, error: 'Движок не загрузился: ' + (e.message || 'проверьте интернет') }); pending.clear(); worker = null; };
+  }
+  wCount++;
+  return worker;
+}
+function buildCode(code, timeout = 30000) {
+  return new Promise(resolve => {
+    const id = ++wid, w = getWorker();
+    const t = setTimeout(() => {
+      if (pending.has(id)) { pending.delete(id); w.terminate(); worker = null; resolve({ ok: false, error: 'Сборка заняла слишком долго — модель слишком сложная' }); }
+    }, timeout);
+    pending.set(id, r => { clearTimeout(t); resolve(r); });
+    w.postMessage({ id, code });
+  });
+}
+async function buildFree(keep) {
+  const r = await buildCode(freeCode);
+  if (!r.ok) { $('stats').innerHTML = '<span class="w">Ошибка в модели: ' + esc(r.error) + '</span>'; return r; }
+  freeMeta = r;
+  show(r.tris, keep, r.parts > 1 ? `<br><span class="w">⚠ Модель из ${r.parts} отдельных частей — попросите ИИ «соедини все части»</span>` : '');
+  return r;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function bubble(cls, html) {
+  const d = document.createElement('div'); d.className = 'bub ' + cls; d.innerHTML = html;
+  $('f-log').appendChild(d); $('f-log').scrollTop = 1e9; return d;
+}
+async function askAI(body, retry = true) {
+  try { return await askAI1(body); }
+  catch (e) { if (!retry) throw e; busy(true, 'ИИ думает чуть дольше, пробую быстрее…'); return await askAI1({ ...body, fast: true }); }
+}
+async function askAI1(body) {
+  const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'free', ...body }) });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error(j.error || ('сервер ответил ' + r.status));
+  return j;
+}
+function busy(on, text) { $('busy').classList.toggle('on', on); if (text) $('busyT').textContent = text; }
+
+async function freeGo(promptText) {
+  const prompt = (promptText ?? $('f-prompt').value).trim();
+  if (!prompt) { $('f-prompt').focus(); return; }
+  const refine = $('f-refine').checked && !!freeCode;
+  bubble('me', esc(prompt));
+  $('f-prompt').value = '';
+  $('f-go').disabled = true;
+  busy(true, refine ? 'ИИ дорабатывает модель…' : 'ИИ придумывает модель…');
+  try {
+    let j = await askAI({ prompt, code: refine ? freeCode : '' });
+    let code = j.code, r = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      busy(true, attempt ? `Исправляю ошибку (попытка ${attempt + 1})…` : 'Собираю 3D-модель…');
+      r = await buildCode(code);
+      if (r.ok) break;
+      if (attempt === 2) break;
+      busy(true, 'ИИ исправляет ошибку…');
+      j = await askAI({ prompt, code, error: r.error });
+      code = j.code;
+    }
+    if (!r.ok) throw new Error('не получилось собрать модель: ' + r.error);
+    freeCode = code; $('f-code').value = code;
+    freeTitle = j.title || prompt.slice(0, 30);
+    store.set('s3d_code', code); store.set('s3d_title', freeTitle);
+    freeMeta = r;
+    show(r.tris, false, r.parts > 1 ? `<br><span class="w">⚠ Модель из ${r.parts} отдельных частей — попросите ИИ «соедини все части»</span>` : '');
+    bubble('ai', `<b>${esc(j.title || 'Готово')}</b>${esc(j.reply || 'Модель готова! Можно попросить что-то изменить.')}`);
+    $('f-refine').checked = true;
+    if (innerWidth < 960) document.querySelector('.view').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('f-go').innerHTML = '✏️ Изменить модель';
+  } catch (e) {
+    bubble('err', 'Не вышло: ' + esc(e.message) + '. Попробуйте описать проще или ещё раз через минуту.');
+  }
+  busy(false);
+  $('f-go').disabled = false;
+}
+$('f-go').onclick = () => freeGo();
+$('f-prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) freeGo(); });
+$('f-refine').onchange = () => { $('f-go').innerHTML = $('f-refine').checked ? '✏️ Изменить модель' : '✨ Создать модель'; };
+$('f-new').onclick = () => {
+  $('f-refine').checked = false; $('f-refine').onchange();
+  $('f-log').innerHTML = ''; $('f-prompt').focus();
+};
+$('f-chips').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('f-refine').checked = false; $('f-refine').onchange();
+  freeGo(b.textContent.replace(/^\S+\s/, ''));
+});
+$('f-run').onclick = async () => {
+  freeCode = $('f-code').value; store.set('s3d_code', freeCode);
+  $('f-run').disabled = true; busy(true, 'Собираю 3D-модель…');
+  await buildFree(true);
+  busy(false); $('f-run').disabled = false;
+};
+
 // ---------- wiring ----------
 let tmr = null;
 function rebuild(keep = true) {
   clearTimeout(tmr);
-  $('busy').textContent = 'обновляю…';
+  $('mini').textContent = 'обновляю…';
   tmr = setTimeout(async () => {
     try {
-      if (mode === 'text') await buildText(keep);
+      if (mode === 'free') await buildFree(keep);
+      else if (mode === 'text') await buildText(keep);
       else if (mode === 'sil') buildSil(keep);
       else buildLith(keep);
     } catch (e) { console.error(e); $('stats').textContent = 'Ошибка построения: ' + e.message; }
-    $('busy').textContent = '';
+    $('mini').textContent = '';
   }, 180);
 }
 document.querySelectorAll('input[type=range]').forEach(r => {
@@ -337,7 +598,7 @@ document.querySelectorAll('input[type=range]').forEach(r => {
   const upd = () => o.textContent = r.value + (unit ? ' ' + unit : '');
   r.addEventListener('input', () => { upd(); rebuild(); }); upd();
 });
-document.querySelectorAll('input[type=checkbox],select,#t-text').forEach(e => e.addEventListener('input', () => rebuild()));
+document.querySelectorAll('#m-text input[type=checkbox],#m-sil input[type=checkbox],#m-lith input[type=checkbox],select,#t-text').forEach(e => e.addEventListener('input', () => rebuild()));
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   mode = b.dataset.m;
@@ -354,7 +615,8 @@ function setupDrop(dropId, fileId, set) {
   };
   drop.onclick = () => file.click();
   file.onchange = () => load(file.files[0]);
-  drop.ondragover = e => { e.preventDefault(); };
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('has'); };
+  drop.ondragleave = () => { if (!drop.querySelector('img')) drop.classList.remove('has'); };
   drop.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
 }
 setupDrop('s-drop', 's-file', im => silImg = im);
@@ -362,7 +624,8 @@ setupDrop('l-drop', 'l-file', im => lithImg = im);
 
 $('dl').onclick = () => {
   if (!current) return;
-  const name = mode === 'text' ? ($('t-text').value.trim().replace(/[^\p{L}\p{N}]+/gu, '_') || 'text') : (mode === 'sil' ? 'silhouette' : 'lithophane');
+  const clean = s => String(s || '').trim().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '').slice(0, 40);
+  const name = mode === 'free' ? (clean(freeTitle) || 'model') : mode === 'text' ? (clean($('t-text').value) || 'text') : (mode === 'sil' ? 'silhouette' : 'lithophane');
   const blob = new Blob([stlBinary(current)], { type: 'model/stl' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.stl'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
