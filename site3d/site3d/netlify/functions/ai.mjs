@@ -69,6 +69,40 @@ const inner = twist(starPoints(9, 42.5, 35.5), 160, 90, 0.8);
 const bottom = outer.and(box(200,200,2.5).move(0,0,1.25));
 return outer.cut(inner).plus(bottom);`;
 
+// ---------- Режим «фото»: ИИ с распознаванием изображений описывает предмет ----------
+const VISION_PROMPT = `Ты помогаешь сделать 3D-модель для печати по фото. Опиши по-русски ГЛАВНЫЙ предмет на фото так, чтобы 3D-дизайнер смог построить его из простых форм (шары, цилиндры, конусы, бруски, торы, профили вращения).
+Укажи: что это; общую форму и пропорции (примерные соотношения ширины/глубины/высоты); из каких частей состоит и где они расположены; характерные детали (глаза, ручки, узоры, отверстия, надписи); реальный примерный размер.
+Фон, освещение и цвет не описывай. 4-8 предложений, без вступлений.`;
+
+async function callGroqVision(image, prompt) {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) throw new Error('no groq key');
+  const models = [process.env.GROQ_MODEL_VISION || 'meta-llama/llama-4-scout-17b-16e-instruct', 'meta-llama/llama-4-maverick-17b-128e-instruct'];
+  let last = null;
+  for (const model of models) {
+    try {
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        signal: AbortSignal.timeout(8500),
+        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model, temperature: 0.2, max_completion_tokens: 600,
+          messages: [{ role: 'user', content: [
+            { type: 'text', text: VISION_PROMPT + (prompt ? '\nПожелание пользователя: ' + prompt : '') },
+            { type: 'image_url', image_url: { url: image } }
+          ] }]
+        })
+      });
+      if (!r.ok) { last = new Error('vision ' + model + ' ' + r.status); continue; }
+      const j = await r.json();
+      const text = String(j.choices?.[0]?.message?.content || '').trim();
+      if (text) return text;
+      last = new Error('vision empty');
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
   status, headers: { 'Content-Type': 'application/json' }
 });
@@ -135,6 +169,12 @@ export default async (req) => {
   let body = {};
   try { body = await req.json(); } catch {}
   const prompt = String(body.prompt || '').trim().slice(0, 1500);
+  if (body.mode === 'vision') {
+    const image = String(body.image || '');
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > 3_000_000) return json({ error: 'нужна картинка до 2 МБ' }, 400);
+    try { return json({ description: await callGroqVision(image, prompt.slice(0, 300)) }); }
+    catch (e) { console.log('vision failed:', e.message); return json({ error: 'ИИ не смог разобрать фото, попробуйте ещё раз' }, 503); }
+  }
   const free = body.mode === 'free';
   if (!prompt && !(free && body.error)) return json({ error: 'пустой запрос' }, 400);
 

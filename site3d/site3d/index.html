@@ -46,11 +46,7 @@ header nav a{color:var(--mut);text-decoration:none}header nav a:hover{color:var(
 main{display:grid;grid-template-columns:410px 1fr;gap:22px;padding:24px 28px 30px;max-width:1340px;margin:0 auto}
 @media(max-width:960px){main{grid-template-columns:1fr;padding:18px 14px}}
 .panel{background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 20px 60px #0006}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px;background:#0b0e14;padding:4px;border-radius:14px;border:1px solid var(--line)}
-.tabs button{border:0;background:transparent;color:var(--mut);padding:10px 4px;border-radius:10px;font:600 13px Inter;cursor:pointer;transition:.2s}
-.tabs button:hover{color:var(--text)}
-.tabs button.on{background:linear-gradient(135deg,var(--acc),#946fff);color:#fff;box-shadow:0 4px 16px #7c5cff55}
-.mode{display:none}.mode.on{display:block;animation:fade .25s}
+[hidden]{display:none!important}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
 input[type=text],textarea,select{width:100%;background:#0b0e14;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px;font:15px Inter;transition:border .2s}
@@ -84,6 +80,16 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .bub.err{align-self:flex-start;background:#ff7ab614;border:1px solid #ff7ab650;color:#ffd6e8}
 .bub b{display:block;font-size:12px;color:var(--acc2);margin-bottom:2px}
 .prompt-box{position:relative}
+.photo-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.photo-btn{border:1px dashed var(--line2);background:#ffffff06;color:var(--text);font:600 13px Inter;padding:9px 12px;border-radius:11px;cursor:pointer}
+.photo-btn:hover{border-color:var(--acc)}
+.photo-thumb{position:relative;width:54px;height:54px}
+.photo-thumb img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--acc2)}
+.photo-thumb button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:0;background:#ff5d8f;color:#fff;font-size:11px;cursor:pointer}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;background:#0b0e14;padding:4px;border-radius:14px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;color:var(--mut);padding:9px 4px;border-radius:10px;font:600 12.5px Inter;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--acc),#946fff);color:#fff}
+.prompt-box.drag textarea{border-color:var(--acc2)}
 .prompt-box textarea{min-height:92px;padding-bottom:12px;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chips button{border:1px solid var(--line2);background:#ffffff06;color:var(--text);font:500 12.5px Inter;padding:6px 10px;border-radius:99px;cursor:pointer;transition:.15s}
@@ -135,25 +141,52 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px;border-top
   <nav><a href="#app">Создать</a><a href="#how">Как это работает</a></nav>
 </header>
 <section class="hero">
-  <div class="badge">Новое: модели с нуля по описанию</div>
+  <div class="badge">Новое: модели по описанию и по фото</div>
   <h1>Опишите словами — получите <em>3D-модель для печати</em></h1>
-  <p>ИИ придумает и построит модель с нуля: фигурки, вазы, органайзеры, подставки, шестерёнки, брелоки. Покрутите её, доработайте фразой «сделай выше» и скачайте готовый STL.</p>
-  <div class="pills"><span>🤖 ИИ строит с нуля</span><span>✏️ Доработка в диалоге</span><span>🧱 Цельный STL без дыр</span><span>🆓 Бесплатно, без регистрации</span></div>
+  <p>ИИ придумает и построит модель с нуля по вашему описанию или по фото: фигурки, вазы, органайзеры, подставки, брелоки. А из фото можно сделать ещё силуэт или литофанию. Покрутите модель, доработайте фразой «сделай выше» и скачайте готовый STL.</p>
+  <div class="pills"><span>🤖 ИИ строит с нуля</span><span>📷 3D по фото</span><span>✏️ Доработка в диалоге</span><span>🧱 Цельный STL без дыр</span><span>🆓 Бесплатно, без регистрации</span></div>
 </section>
 <main id="app">
   <div class="panel">
-    <div class="tabs">
-      <button data-m="free" class="on">✨ С нуля</button>
-      <button data-m="text">Текст</button>
-      <button data-m="sil">Силуэт</button>
-      <button data-m="lith">Литофания</button>
-    </div>
-
-    <div class="mode on" id="m-free">
-      <div class="log" id="f-log"></div>
-      <div class="prompt-box">
-        <textarea id="f-prompt" placeholder="Опишите, что напечатать. Например: «котик сидит на подушке, 6 см» или «органайзер для 6 ручек с отсеком для скрепок»"></textarea>
+    <div class="log" id="f-log"></div>
+    <div class="prompt-box">
+      <textarea id="f-prompt" placeholder="Опишите, что напечатать. Например: «котик сидит на подушке, 6 см» или «органайзер для 6 ручек». Можно прикрепить фото."></textarea>
+      <div class="photo-row">
+        <button class="photo-btn" id="p-add">📷 Добавить фото</button>
+        <div class="photo-thumb" id="p-thumb" hidden><img id="p-img" alt=""><button id="p-del" title="Убрать фото">✕</button></div>
       </div>
+      <input type="file" id="p-file" accept="image/*" hidden>
+    </div>
+    <div class="seg" id="p-kind" hidden>
+      <button data-k="ai" class="on">🤖 3D по фото</button>
+      <button data-k="sil">✂️ Силуэт</button>
+      <button data-k="lith">💡 Литофания</button>
+    </div>
+    <div class="sub" id="k-ai" hidden>
+      <div class="hint" style="margin-top:8px">ИИ рассмотрит фото и построит объёмную модель похожего предмета. Можно дописать пожелания: размер, что добавить.</div>
+    </div>
+    <div class="sub" id="k-sil" hidden>
+      <label>Порог (что считать рисунком)</label>
+      <div class="row"><input type="range" id="s-thr" min="5" max="250" value="128"><output>128</output></div>
+      <label class="check"><input type="checkbox" id="s-inv"><span>Инвертировать (светлый рисунок на тёмном фоне)</span></label>
+      <label>Ширина модели</label>
+      <div class="row"><input type="range" id="s-w" min="20" max="200" value="80"><output>80 мм</output></div>
+      <label>Толщина</label>
+      <div class="row"><input type="range" id="s-h" min="1" max="10" step="0.2" value="3"><output>3 мм</output></div>
+      <label class="check"><input type="checkbox" id="s-loop"><span>Петелька для подвешивания</span></label>
+      <div class="hint">Плоская фигурка по контуру: логотипы, рисунки, силуэты животных. Лучше всего тёмный рисунок на светлом фоне.</div>
+    </div>
+    <div class="sub" id="k-lith" hidden>
+      <label>Ширина</label>
+      <div class="row"><input type="range" id="l-w" min="40" max="200" value="100"><output>100 мм</output></div>
+      <label>Минимальная толщина (светлые места)</label>
+      <div class="row"><input type="range" id="l-min" min="0.4" max="2" step="0.1" value="0.8"><output>0.8 мм</output></div>
+      <label>Максимальная толщина (тёмные места)</label>
+      <div class="row"><input type="range" id="l-max" min="1.5" max="6" step="0.1" value="3"><output>3 мм</output></div>
+      <label class="check"><input type="checkbox" id="l-frame" checked><span>Рамка по краю</span></label>
+      <div class="hint">Фото, которое видно на просвет. Печатайте белым PLA, стоя, 100% заполнение.</div>
+    </div>
+    <div id="ai-only">
       <button class="btn" id="f-go">✨ Создать модель</button>
       <div class="fbar">
         <label class="check" title="ИИ изменит текущую модель, а не начнёт заново"><input type="checkbox" id="f-refine"><span>Изменять текущую модель</span></label>
@@ -162,7 +195,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px;border-top
       <div class="chips" id="f-chips">
         <button>🐱 Котик-фигурка</button><button>🏺 Спиральная ваза</button><button>📱 Подставка для телефона</button>
         <button>✏️ Стакан для ручек</button><button>⚙️ Шестерёнка 30 зубьев</button><button>🌵 Кашпо-кактус</button>
-        <button>🔑 Брелок-сердце с именем Аня</button><button>🐙 Осьминожка</button>
+        <button>🔑 Брелок-сердце с именем Аня</button><button>❄️ Снежинка-игрушка на ёлку</button>
       </div>
       <details id="f-det">
         <summary>Код модели (для продвинутых)</summary>
@@ -170,60 +203,6 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px;border-top
         <div style="padding:0 10px 10px"><button class="btn alt sm" id="f-run">▶ Собрать код</button></div>
       </details>
       <div class="hint">ИИ иногда ошибается — уточните фразой, например «уши больше», «дно толще», «добавь отверстие под шнурок».</div>
-    </div>
-
-    <div class="mode" id="m-text">
-      <div class="ai">
-        <div class="t">✨ ИИ-помощник</div>
-        <textarea id="aiPrompt" placeholder="Например: брелок с именем Аня, шрифт покрасивее, 5 см"></textarea>
-        <button class="btn" id="aiGo" style="margin-top:8px;padding:10px">Сделать по описанию</button>
-        <div class="msg" id="aiMsg"></div>
-      </div>
-      <label>Текст</label>
-      <input type="text" id="t-text" value="Привет" maxlength="40">
-      <label>Шрифт</label>
-      <select id="t-font">
-        <option>Russo One</option><option>Rubik Mono One</option><option>Comfortaa</option>
-        <option>Lobster</option><option>Caveat</option><option>Arial Black</option>
-        <option>Impact</option><option>Georgia</option>
-      </select>
-      <label>Размер шрифта</label>
-      <div class="row"><input type="range" id="t-size" min="6" max="60" value="18"><output>18 мм</output></div>
-      <label>Высота букв</label>
-      <div class="row"><input type="range" id="t-height" min="0.6" max="10" step="0.2" value="2"><output>2 мм</output></div>
-      <div class="check"><input type="checkbox" id="t-base" checked><span>Подложка под текстом</span></div>
-      <label>Толщина подложки</label>
-      <div class="row"><input type="range" id="t-baseH" min="0.6" max="5" step="0.2" value="1.6"><output>1.6 мм</output></div>
-      <label>Отступ подложки</label>
-      <div class="row"><input type="range" id="t-pad" min="1" max="10" step="0.5" value="3"><output>3 мм</output></div>
-      <div class="check"><input type="checkbox" id="t-loop" checked><span>Петелька для брелока</span></div>
-    </div>
-
-    <div class="mode" id="m-sil">
-      <div class="drop" id="s-drop">Нажмите или перетащите картинку<br><small>лучше всего: тёмный рисунок на светлом фоне</small></div>
-      <input type="file" id="s-file" accept="image/*" hidden>
-      <label>Порог (что считать рисунком)</label>
-      <div class="row"><input type="range" id="s-thr" min="5" max="250" value="128"><output>128</output></div>
-      <div class="check"><input type="checkbox" id="s-inv"><span>Инвертировать (светлый рисунок на тёмном фоне)</span></div>
-      <label>Ширина модели</label>
-      <div class="row"><input type="range" id="s-w" min="20" max="200" value="80"><output>80 мм</output></div>
-      <label>Толщина</label>
-      <div class="row"><input type="range" id="s-h" min="1" max="10" step="0.2" value="3"><output>3 мм</output></div>
-      <div class="check"><input type="checkbox" id="s-loop"><span>Петелька для подвешивания</span></div>
-      <div class="hint">Подходит для логотипов, рисунков, контуров животных и снежинок. Мелкие детали тоньше 1 мм могут не напечататься.</div>
-    </div>
-
-    <div class="mode" id="m-lith">
-      <div class="drop" id="l-drop">Нажмите или перетащите фото</div>
-      <input type="file" id="l-file" accept="image/*" hidden>
-      <label>Ширина</label>
-      <div class="row"><input type="range" id="l-w" min="40" max="200" value="100"><output>100 мм</output></div>
-      <label>Минимальная толщина (светлые места)</label>
-      <div class="row"><input type="range" id="l-min" min="0.4" max="2" step="0.1" value="0.8"><output>0.8 мм</output></div>
-      <label>Максимальная толщина (тёмные места)</label>
-      <div class="row"><input type="range" id="l-max" min="1.5" max="6" step="0.1" value="3"><output>3 мм</output></div>
-      <div class="check"><input type="checkbox" id="l-frame" checked><span>Рамка по краю</span></div>
-      <div class="hint">Печатайте белым PLA, стоя, 100% заполнение. На просвет появится фото.</div>
     </div>
   </div>
 
@@ -247,7 +226,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px;border-top
 </main>
 
 <section class="how" id="how">
-  <div><h3><span>01</span>Опишите</h3><p>Напишите обычными словами, что хотите напечатать и какого размера. Можно выбрать готовую идею из подсказок.</p></div>
+  <div><h3><span>01</span>Опишите</h3><p>Напишите обычными словами, что хотите напечатать и какого размера, или прикрепите фото. Можно выбрать готовую идею из подсказок.</p></div>
   <div><h3><span>02</span>Доработайте</h3><p>Крутите модель мышкой или пальцем. Не нравится деталь — попросите ИИ поправить, он изменит текущую модель.</p></div>
   <div><h3><span>03</span>Печатайте</h3><p>Скачайте STL и откройте в слайсере (Creality Print, Cura, Orca). Размер и примерный вес пластика видны сразу.</p></div>
 </section>
@@ -349,62 +328,6 @@ function extrudeMask(mask, w, h, res, z0, z1, out, eps = 0.6) {
 }
 const concat = arrs => { let n = 0; arrs.forEach(a => n += a.length); const r = new Float32Array(n); let o = 0; arrs.forEach(a => { r.set(a, o); o += a.length; }); return r; };
 const val = id => parseFloat($(id).value);
-
-// ---------- TEXT ----------
-async function buildText(keep) {
-  const text = $('t-text').value.trim();
-  const font = $('t-font').value;
-  const size = val('t-size'), th = val('t-height'), base = $('t-base').checked;
-  const bh = val('t-baseH'), pad = val('t-pad'), loopOn = $('t-loop').checked;
-  if (!text) return show(null);
-  await document.fonts.load(`64px "${font}"`, text).catch(() => {});
-  let res = 0.12; // mm per px
-  const ctx0 = document.createElement('canvas').getContext('2d');
-  const fpx = () => size / res;
-  ctx0.font = `${fpx()}px "${font}"`;
-  let m = ctx0.measureText(text);
-  let tw = m.width * res, asc = (m.actualBoundingBoxAscent) * res, desc = (m.actualBoundingBoxDescent) * res;
-  const loopR = Math.max(3.5, Math.min(7, size * 0.3)), hole = loopR * 0.5;
-  const padUse = base ? pad : 0.5;
-  let W = tw + 2 * padUse + (loopOn ? loopR * 2 : 0) + 2, H = asc + desc + 2 * padUse + 2;
-  while ((W / res) * (H / res) > 2.2e6) { res *= 1.25; }
-  const cw = Math.ceil(W / res), ch = Math.ceil(H / res);
-  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-  const ctx = cv.getContext('2d');
-  ctx.font = `${size / res}px "${font}"`;
-  m = ctx.measureText(text);
-  const ox = (1 + padUse + (loopOn ? loopR * 2 : 0)) / res - m.actualBoundingBoxLeft * 0;
-  const oy = (1 + padUse) / res + m.actualBoundingBoxAscent;
-  const lx = (1 + loopR + (base ? 0 : 0.6)) / res, ly = ch / 2;
-  // base layer (gray 128)
-  if (base) {
-    ctx.fillStyle = 'rgb(128,128,128)'; ctx.strokeStyle = 'rgb(128,128,128)';
-    ctx.lineJoin = 'round'; ctx.lineWidth = pad * 2 / res;
-    ctx.fillText(text, ox, oy); ctx.strokeText(text, ox, oy);
-    if (loopOn) {
-      ctx.beginPath(); ctx.arc(lx, ly, loopR / res, 0, 7); ctx.fill();
-      ctx.fillRect(lx, ly - loopR * 0.8 / res, (loopR + pad) / res, loopR * 1.6 / res);
-    }
-  }
-  // text layer (white)
-  ctx.fillStyle = '#fff';
-  ctx.fillText(text, ox, oy);
-  if (loopOn && !base) {
-    ctx.beginPath(); ctx.arc(lx, ly, loopR / res, 0, 7); ctx.fill();
-    ctx.fillRect(lx, ly - loopR * 0.45 / res, (loopR + 1.2) / res, loopR * 0.9 / res);
-  }
-  if (loopOn) { ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(lx, ly, hole / res, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
-  const img = ctx.getImageData(0, 0, cw, ch).data;
-  const mText = new Uint8Array(cw * ch), mBase = new Uint8Array(cw * ch);
-  for (let i = 0; i < cw * ch; i++) {
-    const v = img[i * 4 + 3] > 100 ? img[i * 4] : 0;
-    mText[i] = v > 200 ? 1 : 0; mBase[i] = v > 60 ? 1 : 0;
-  }
-  const out = [];
-  if (base) { extrudeMask(mBase, cw, ch, res, 0, bh, out); extrudeMask(mText, cw, ch, res, bh - 0.01, bh + th, out); }
-  else extrudeMask(mText, cw, ch, res, 0, th, out);
-  show(concat(out), keep);
-}
 
 // ---------- SILHOUETTE ----------
 function buildSil(keep) {
@@ -524,14 +447,22 @@ async function askAI1(body) {
 function busy(on, text) { $('busy').classList.toggle('on', on); if (text) $('busyT').textContent = text; }
 
 async function freeGo(promptText) {
-  const prompt = (promptText ?? $('f-prompt').value).trim();
-  if (!prompt) { $('f-prompt').focus(); return; }
-  const refine = $('f-refine').checked && !!freeCode;
-  bubble('me', esc(prompt));
+  let prompt = (promptText ?? $('f-prompt').value).trim();
+  const usePhoto = !!photoData && photoKind === 'ai' && promptText === undefined;
+  if (!prompt && !usePhoto) { $('f-prompt').focus(); return; }
+  const refine = $('f-refine').checked && !!freeCode && !usePhoto;
+  bubble('me', (usePhoto ? '<img src="' + photoData + '" style="max-width:120px;border-radius:8px;display:block;margin-bottom:4px">' : '') + esc(prompt || 'Сделай 3D-модель по фото'));
   $('f-prompt').value = '';
   $('f-go').disabled = true;
-  busy(true, refine ? 'ИИ дорабатывает модель…' : 'ИИ придумывает модель…');
   try {
+    if (usePhoto) {
+      busy(true, 'ИИ рассматривает фото…');
+      const v = await askAI({ mode: 'vision', image: photoData, prompt }, false);
+      if (!v.description) throw new Error('ИИ не смог разобрать фото');
+      bubble('ai', '<b>Вижу на фото</b>' + esc(v.description.length > 260 ? v.description.slice(0, 260) + '…' : v.description));
+      prompt = (prompt ? prompt + '\n' : 'Сделай 3D-модель для печати по фото. ') + 'Подробное описание предмета на фото (повтори форму и пропорции): ' + v.description;
+    }
+    busy(true, refine ? 'ИИ дорабатывает модель…' : 'ИИ придумывает модель…');
     let j = await askAI({ prompt, code: refine ? freeCode : '' });
     let code = j.code, r = null;
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -550,9 +481,10 @@ async function freeGo(promptText) {
     freeMeta = r;
     show(r.tris, false, r.parts > 1 ? `<br><span class="w">⚠ Модель из ${r.parts} отдельных частей — попросите ИИ «соедини все части»</span>` : '');
     bubble('ai', `<b>${esc(j.title || 'Готово')}</b>${esc(j.reply || 'Модель готова! Можно попросить что-то изменить.')}`);
+    if (usePhoto) { photoImg = silImg = lithImg = photoData = null; applyMode(); }
     $('f-refine').checked = true;
-    if (innerWidth < 960) document.querySelector('.view').scrollIntoView({ behavior: 'smooth', block: 'center' });
     $('f-go').innerHTML = '✏️ Изменить модель';
+    if (innerWidth < 960) document.querySelector('.view').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (e) {
     bubble('err', 'Не вышло: ' + esc(e.message) + '. Попробуйте описать проще или ещё раз через минуту.');
   }
@@ -585,7 +517,6 @@ function rebuild(keep = true) {
   tmr = setTimeout(async () => {
     try {
       if (mode === 'free') await buildFree(keep);
-      else if (mode === 'text') await buildText(keep);
       else if (mode === 'sil') buildSil(keep);
       else buildLith(keep);
     } catch (e) { console.error(e); $('stats').textContent = 'Ошибка построения: ' + e.message; }
@@ -598,62 +529,57 @@ document.querySelectorAll('input[type=range]').forEach(r => {
   const upd = () => o.textContent = r.value + (unit ? ' ' + unit : '');
   r.addEventListener('input', () => { upd(); rebuild(); }); upd();
 });
-document.querySelectorAll('#m-text input[type=checkbox],#m-sil input[type=checkbox],#m-lith input[type=checkbox],select,#t-text').forEach(e => e.addEventListener('input', () => rebuild()));
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  mode = b.dataset.m;
-  document.querySelectorAll('.mode').forEach(m => m.classList.toggle('on', m.id === 'm-' + mode));
-  rebuild(false);
-});
-function setupDrop(dropId, fileId, set) {
-  const drop = $(dropId), file = $(fileId);
-  const load = f => {
-    if (!f || !f.type.startsWith('image/')) return;
-    const url = URL.createObjectURL(f), im = new Image();
-    im.onload = () => { set(im); drop.classList.add('has'); drop.innerHTML = 'Картинка загружена — нажмите, чтобы заменить<img src="' + url + '">'; rebuild(false); };
-    im.src = url;
-  };
-  drop.onclick = () => file.click();
-  file.onchange = () => load(file.files[0]);
-  drop.ondragover = e => { e.preventDefault(); drop.classList.add('has'); };
-  drop.ondragleave = () => { if (!drop.querySelector('img')) drop.classList.remove('has'); };
-  drop.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
+document.querySelectorAll('#k-sil input[type=checkbox],#k-lith input[type=checkbox]').forEach(e => e.addEventListener('input', () => rebuild()));
+
+// ---------- PHOTO ----------
+let photoImg = null, photoData = null, photoKind = 'ai';
+function applyMode() {
+  const has = !!photoImg;
+  mode = has && photoKind !== 'ai' ? photoKind : 'free';
+  $('p-kind').hidden = !has;
+  $('p-thumb').hidden = !has;
+  $('p-add').textContent = has ? '📷 Другое фото' : '📷 Добавить фото';
+  ['ai', 'sil', 'lith'].forEach(k => $('k-' + k).hidden = !(has && photoKind === k));
+  $('ai-only').hidden = mode !== 'free';
+  $('f-prompt').hidden = mode !== 'free';
+  document.querySelectorAll('#p-kind button').forEach(b => b.classList.toggle('on', b.dataset.k === photoKind));
+  $('f-chips').hidden = has;
+  if (has && photoKind === 'ai') { $('f-refine').checked = false; $('f-refine').onchange(); $('f-go').innerHTML = '🤖 Создать 3D по фото'; }
+  else if (!$('f-refine').checked) $('f-go').innerHTML = '✨ Создать модель';
 }
-setupDrop('s-drop', 's-file', im => silImg = im);
-setupDrop('l-drop', 'l-file', im => lithImg = im);
+function loadPhoto(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    photoImg = silImg = lithImg = im;
+    $('p-img').src = url;
+    // уменьшенная копия для ИИ (≤ 768 px, JPEG)
+    const k = Math.min(1, 768 / Math.max(im.width, im.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+    photoData = cv.toDataURL('image/jpeg', 0.85);
+    applyMode();
+    if (mode !== 'free') rebuild(false);
+  };
+  im.src = url;
+}
+$('p-add').onclick = () => $('p-file').click();
+$('p-file').onchange = () => { loadPhoto($('p-file').files[0]); $('p-file').value = ''; };
+$('p-del').onclick = () => { photoImg = silImg = lithImg = photoData = null; const was = mode; applyMode(); if (was !== 'free') rebuild(false); };
+document.querySelectorAll('#p-kind button').forEach(b => b.onclick = () => { photoKind = b.dataset.k; applyMode(); rebuild(false); });
+const pb = document.querySelector('.prompt-box');
+pb.addEventListener('dragover', e => { e.preventDefault(); pb.classList.add('drag'); });
+pb.addEventListener('dragleave', () => pb.classList.remove('drag'));
+pb.addEventListener('drop', e => { e.preventDefault(); pb.classList.remove('drag'); loadPhoto(e.dataTransfer.files[0]); });
+$('f-prompt').addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); loadPhoto(f); } });
 
 $('dl').onclick = () => {
   if (!current) return;
   const clean = s => String(s || '').trim().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '').slice(0, 40);
-  const name = mode === 'free' ? (clean(freeTitle) || 'model') : mode === 'text' ? (clean($('t-text').value) || 'text') : (mode === 'sil' ? 'silhouette' : 'lithophane');
+  const name = mode === 'free' ? (clean(freeTitle) || 'model') : (mode === 'sil' ? 'silhouette' : 'lithophane');
   const blob = new Blob([stlBinary(current)], { type: 'model/stl' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.stl'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
-
-// ---------- AI ----------
-const FONTS = [...$('t-font').options].map(o => o.value);
-$('aiGo').onclick = async () => {
-  const prompt = $('aiPrompt').value.trim();
-  if (!prompt) { $('aiMsg').textContent = 'Опишите, что хотите сделать 🙂'; return; }
-  $('aiGo').disabled = true; $('aiMsg').textContent = 'Думаю…';
-  try {
-    const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'ошибка сервера');
-    const p = j.params || {};
-    const setR = (id, v) => { if (typeof v === 'number' && isFinite(v)) { const e = $(id); e.value = Math.min(+e.max, Math.max(+e.min, v)); e.dispatchEvent(new Event('input')); } };
-    if (typeof p.text === 'string' && p.text.trim()) $('t-text').value = p.text.slice(0, 40);
-    if (FONTS.includes(p.font)) $('t-font').value = p.font;
-    setR('t-size', p.size); setR('t-height', p.height); setR('t-baseH', p.baseHeight); setR('t-pad', p.padding);
-    if (typeof p.base === 'boolean') $('t-base').checked = p.base;
-    if (typeof p.loop === 'boolean') $('t-loop').checked = p.loop;
-    $('aiMsg').textContent = p.reply || 'Готово! Можно подправить настройки вручную.';
-    rebuild(false);
-  } catch (e) {
-    $('aiMsg').textContent = 'ИИ сейчас недоступен (' + e.message + '). Настройте модель вручную ниже.';
-  }
-  $('aiGo').disabled = false;
 };
 
 resize(); rebuild(false);
