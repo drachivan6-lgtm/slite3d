@@ -34,7 +34,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-
 .logo b{background:linear-gradient(90deg,#b7a6ff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 header nav{display:flex;gap:18px;font-size:14px}
 header nav a{color:var(--mut);text-decoration:none}header nav a:hover{color:var(--text)}
-@media(max-width:700px){header nav{display:none}}
+@media(max-width:700px){header nav{display:none}header{padding:12px 14px}}
 .hero{padding:46px 28px 8px;max-width:1340px;margin:0 auto}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#cfc6ff;background:#7c5cff1f;border:1px solid #7c5cff55;padding:6px 12px;border-radius:99px;margin-bottom:16px}
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc2);box-shadow:0 0 10px var(--acc2)}
@@ -132,13 +132,42 @@ details[open] summary{border-bottom:1px solid var(--line)}
 .how h3{margin:0 0 6px;font:700 16px Unbounded,sans-serif}
 .how h3 span{color:var(--acc2);margin-right:8px}
 .how p{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
+.hright{display:flex;align-items:center;gap:18px}
+.planbtn{border:1px solid #7c5cff66;background:#7c5cff1f;color:var(--text);font:500 13px Inter;padding:8px 13px;border-radius:99px;cursor:pointer}
+.planbtn b{color:#cbbcff}
+.planbtn.pro{border-color:var(--acc2);background:#21d4a71a}.planbtn.pro b{color:var(--acc2)}
+.quota{font-size:12.5px;color:var(--mut);margin-top:8px;text-align:center;min-height:1em}
+.quota a{color:#cbbcff;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:50;background:#05060acc;backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px;overflow:auto}
+.mbox{position:relative;width:min(920px,100%);background:#11141c;border:1px solid var(--line2);border-radius:22px;padding:26px;box-shadow:0 30px 90px #000a;animation:fade .25s}
+.mbox h2{margin:0 0 6px;font:800 26px Unbounded,sans-serif}
+.msub{color:var(--mut);margin:0 0 18px}
+.msub.warn{color:var(--warn)}
+.mx{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:#1a1f2b;color:var(--text);cursor:pointer}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.plans{grid-template-columns:1fr}}
+.plan{position:relative;background:#ffffff05;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column}
+.plan.hot{border-color:var(--acc);background:linear-gradient(160deg,#7c5cff22,#21d4a70d)}
+.plan.cur{outline:2px solid var(--acc2)}
+.plan .tag{position:absolute;top:-11px;right:14px;background:linear-gradient(90deg,var(--acc),var(--acc3));font:700 11px Inter;padding:4px 10px;border-radius:99px}
+.plan h3{margin:0;font:700 17px Unbounded,sans-serif}
+.price{font:800 28px Unbounded,sans-serif;margin:8px 0}
+.price small{font:500 13px Inter;color:var(--mut)}
+.plan ul{list-style:none;padding:0;margin:4px 0 6px;flex:1}
+.plan li{font-size:14px;padding:5px 0 5px 22px;position:relative;color:#d7dbe6}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--acc2);font-weight:700}
+.keyrow{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#0b0e14;font-size:14px;line-height:1.6}
+.keyrow code{font:600 15px "JetBrains Mono",monospace;color:var(--acc2);background:#21d4a71a;padding:2px 8px;border-radius:6px}
+.krow{display:flex;gap:8px;margin-top:8px}.krow input{flex:1}.krow .btn{margin:0}
+.mfine{font-size:12px;color:var(--mut);margin:14px 0 0}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:24px;border-top:1px solid #ffffff0a}
 </style>
 </head>
 <body>
 <header>
   <div class="logo"><i>🧊</i><span><b>3D</b>-Мастерская</span></div>
-  <nav><a href="#app">Создать</a><a href="#how">Как это работает</a></nav>
+  <div class="hright"><nav><a href="#app">Создать</a><a href="#how">Как это работает</a><a href="#" id="nav-prices" hidden>Тарифы</a></nav>
+  <button class="planbtn" id="plan-btn" hidden><span id="plan-name">Бесплатный</span> · <b>Тарифы</b></button></div>
 </header>
 <section class="hero">
   <div class="badge">Новое: модели по описанию и по фото</div>
@@ -188,6 +217,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px;border-top
     </div>
     <div id="ai-only">
       <button class="btn" id="f-go">✨ Создать модель</button>
+      <div class="quota" id="quota"></div>
       <div class="fbar">
         <label class="check" title="ИИ изменит текущую модель, а не начнёт заново"><input type="checkbox" id="f-refine"><span>Изменять текущую модель</span></label>
         <button class="linkbtn" id="f-new">Начать заново</button>
@@ -231,6 +261,43 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px;border-top
   <div><h3><span>03</span>Печатайте</h3><p>Скачайте STL и откройте в слайсере (Creality Print, Cura, Orca). Размер и примерный вес пластика видны сразу.</p></div>
 </section>
 <footer>3D-Мастерская · модели собираются прямо в вашем браузере · ИИ на базе бесплатных открытых моделей</footer>
+
+<div class="modal" id="pay" hidden>
+  <div class="mbox">
+    <button class="mx" id="pay-x" aria-label="Закрыть">✕</button>
+    <h2>Тарифы</h2>
+    <p class="msub" id="pay-msg">Больше моделей каждый день и 3D по фото. Отменить можно в любой момент.</p>
+    <div class="plans">
+      <div class="plan" data-p="free">
+        <h3>Бесплатный</h3><div class="price">0 €</div>
+        <ul><li>2 новые модели ИИ в день</li><li>5 изменений в день</li><li>Силуэт и литофания без ограничений</li></ul>
+        <button class="btn alt" disabled>Ваш тариф</button>
+      </div>
+      <div class="plan" data-p="basic">
+        <h3>Базовый</h3><div class="price">2,99 € <small>/ мес</small></div>
+        <ul><li>20 новых моделей в день</li><li>60 изменений в день</li><li>Силуэт и литофания</li></ul>
+        <button class="btn" data-buy="basic">Оформить</button>
+      </div>
+      <div class="plan hot" data-p="pro">
+        <div class="tag">Лучший выбор</div>
+        <h3>Про</h3><div class="price">7,99 € <small>/ мес</small></div>
+        <ul><li>Модели без ограничений</li><li>Изменения без ограничений</li><li>📷 3D по фото</li><li>Силуэт и литофания</li></ul>
+        <button class="btn" data-buy="pro">Оформить</button>
+      </div>
+    </div>
+    <div class="keyrow" id="key-show" hidden>
+      ✅ Подписка активна. <b>Ваш ключ доступа:</b> <code id="key-val"></code>
+      <button class="linkbtn" id="key-copy">скопировать</button><br>
+      <small>Сохраните ключ — с ним можно войти в подписку на другом телефоне или компьютере.</small>
+      <div style="margin-top:8px"><button class="linkbtn" id="portal">Управлять подпиской / отменить</button> · <button class="linkbtn" id="logout">Выйти на этом устройстве</button></div>
+    </div>
+    <div class="keyrow" id="key-enter">
+      Уже есть подписка? Введите ключ доступа:
+      <div class="krow"><input type="text" id="key-in" placeholder="XXXX-XXXX-XXXX" maxlength="20"><button class="btn sm" id="key-go">Войти</button></div>
+    </div>
+    <p class="mfine">Оплата картой через Stripe. Подписка продлевается каждый месяц, отменить можно в любой момент — доступ сохранится до конца оплаченного месяца.</p>
+  </div>
+</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -436,12 +503,17 @@ function bubble(cls, html) {
 }
 async function askAI(body, retry = true) {
   try { return await askAI1(body); }
-  catch (e) { if (!retry) throw e; busy(true, 'ИИ думает чуть дольше, пробую быстрее…'); return await askAI1({ ...body, fast: true }); }
+  catch (e) { if (!retry || e.limit) throw e; busy(true, 'ИИ думает чуть дольше, пробую быстрее…'); return await askAI1({ ...body, fast: true }); }
 }
 async function askAI1(body) {
-  const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'free', ...body }) });
+  const r = await fetch('/api/ai', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ mode: 'free', ...body }) });
   let j = {}; try { j = await r.json(); } catch {}
-  if (!r.ok) throw new Error(j.error || ('сервер ответил ' + r.status));
+  if (paymentsOn) { if (j.usage) setQuota(j.usage); else if (j.plan) setQuota(j); }
+  if (!r.ok) {
+    const err = new Error(j.error || ('сервер ответил ' + r.status));
+    if (j.limit) { err.limit = true; openPay(j.error + (j.need === 'pro' ? '. Нужен тариф «Про».' : '. Оформите подписку, чтобы продолжить.'), j.need); }
+    throw err;
+  }
   return j;
 }
 function busy(on, text) { $('busy').classList.toggle('on', on); if (text) $('busyT').textContent = text; }
@@ -486,7 +558,8 @@ async function freeGo(promptText) {
     $('f-go').innerHTML = '✏️ Изменить модель';
     if (innerWidth < 960) document.querySelector('.view').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (e) {
-    bubble('err', 'Не вышло: ' + esc(e.message) + '. Попробуйте описать проще или ещё раз через минуту.');
+    if (e.limit) bubble('err', esc(e.message) + '. <a href="#" onclick="document.getElementById(\'plan-btn\').click();return false">Посмотреть тарифы</a>');
+    else bubble('err', 'Не вышло: ' + esc(e.message) + '. Попробуйте описать проще или ещё раз через минуту.');
   }
   busy(false);
   $('f-go').disabled = false;
@@ -508,6 +581,98 @@ $('f-run').onclick = async () => {
   await buildFree(true);
   busy(false); $('f-run').disabled = false;
 };
+
+
+// ---------- ПОДПИСКА ----------
+let token = store.get('s3d_token', ''), accessKey = store.get('s3d_key', ''), curPlan = 'free', paymentsOn = true;
+const tokenInfo = t => { try { return JSON.parse(atob(t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return null; } };
+function authHeaders() { const h = { 'Content-Type': 'application/json' }; if (token) h.Authorization = 'Bearer ' + token; return h; }
+async function billing(action, extra = {}) {
+  const r = await fetch('/api/billing', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ action, ...extra }) });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error(j.error || ('ошибка ' + r.status));
+  return j;
+}
+function saveAccess(j) {
+  token = j.token || ''; store.set('s3d_token', token);
+  if (j.key) { accessKey = j.key; store.set('s3d_key', accessKey); }
+}
+const PLAN_NAMES = { free: 'Бесплатный', basic: 'Базовый', pro: 'Про' };
+function setQuota(q) {
+  curPlan = q.plan || curPlan;
+  $('plan-name').textContent = PLAN_NAMES[curPlan];
+  $('plan-btn').classList.toggle('pro', curPlan !== 'free');
+  $('plan-btn').querySelector('b').textContent = curPlan === 'free' ? 'Тарифы' : '✓';
+  if (q.unlimited) $('quota').innerHTML = 'Тариф «Про»: модели без ограничений';
+  else if (q.models !== undefined) {
+    const n = (v, a, b, c) => v + ' ' + (v % 10 === 1 && v % 100 !== 11 ? a : v % 10 >= 2 && v % 10 <= 4 && (v % 100 < 10 || v % 100 >= 20) ? b : c);
+    $('quota').innerHTML = `Сегодня осталось: ${n(q.models, 'новая модель', 'новые модели', 'новых моделей')}, ${n(q.edits, 'изменение', 'изменения', 'изменений')}` +
+      (curPlan === 'free' ? ' · <a id="q-more">больше</a>' : '');
+    const m = $('q-more'); if (m) m.onclick = () => openPay();
+  }
+  document.querySelectorAll('.plan').forEach(c => {
+    c.classList.toggle('cur', c.dataset.p === curPlan);
+    const b = c.querySelector('button'); if (!b) return;
+    if (c.dataset.p === 'free') b.hidden = curPlan !== 'free';
+    if (c.dataset.p === curPlan) { b.textContent = 'Ваш тариф'; b.disabled = true; b.classList.add('alt'); }
+    else if (c.dataset.p !== 'free') { b.textContent = curPlan === 'free' ? 'Оформить' : 'Перейти'; b.disabled = false; b.classList.remove('alt'); }
+  });
+  $('key-show').hidden = curPlan === 'free' || !accessKey;
+  $('key-enter').hidden = curPlan !== 'free';
+  $('key-val').textContent = accessKey;
+}
+function openPay(msg, need) {
+  $('pay-msg').textContent = msg || 'Больше моделей каждый день и 3D по фото. Отменить можно в любой момент.';
+  $('pay-msg').classList.toggle('warn', !!msg);
+  document.querySelectorAll('.plan').forEach(c => c.classList.toggle('hot', c.dataset.p === (need || 'pro')));
+  $('pay').hidden = false;
+}
+$('plan-btn').onclick = () => openPay();
+$('nav-prices').onclick = e => { e.preventDefault(); openPay(); };
+$('pay-x').onclick = () => $('pay').hidden = true;
+$('pay').onclick = e => { if (e.target === $('pay')) $('pay').hidden = true; };
+document.querySelectorAll('[data-buy]').forEach(b => b.onclick = async () => {
+  const plan = b.dataset.buy;
+  if (curPlan !== 'free') { b.disabled = true; try { const j = await billing('portal'); location.href = j.url; } catch (e) { alert(e.message); } b.disabled = false; return; }
+  b.disabled = true; b.textContent = 'Открываю оплату…';
+  try { const j = await billing('checkout', { plan }); location.href = j.url; }
+  catch (e) { alert(e.message); b.disabled = false; b.textContent = 'Оформить'; }
+});
+$('key-go').onclick = async () => {
+  const key = $('key-in').value.trim(); if (!key) return;
+  $('key-go').disabled = true;
+  try { const j = await billing('restore', { key }); saveAccess(j); await refreshStatus(); $('pay-msg').textContent = 'Готово! Подписка «' + PLAN_NAMES[j.plan] + '» подключена на этом устройстве.'; }
+  catch (e) { alert(e.message); }
+  $('key-go').disabled = false;
+};
+$('key-copy').onclick = () => { try { navigator.clipboard.writeText(accessKey); $('key-copy').textContent = 'скопировано ✓'; } catch {} };
+$('portal').onclick = async () => { try { const j = await billing('portal'); location.href = j.url; } catch (e) { alert(e.message); } };
+$('logout').onclick = () => { if (!confirm('Выйти из подписки на этом устройстве? Войти снова можно по ключу доступа.')) return; token = ''; accessKey = ''; store.set('s3d_token', ''); store.set('s3d_key', ''); refreshStatus(); };
+async function refreshStatus() {
+  try {
+    const j = await billing('status'); paymentsOn = j.payments !== false;
+    $('plan-btn').hidden = !paymentsOn; $('nav-prices').hidden = !paymentsOn;
+    if (paymentsOn) setQuota(j); else $('quota').textContent = '';
+  } catch {}
+}
+(async function initBilling() {
+  const u = new URL(location.href), sid = u.searchParams.get('session_id');
+  if (sid || u.searchParams.has('pay')) { u.searchParams.delete('session_id'); u.searchParams.delete('pay'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  if (sid) {
+    try {
+      const j = await billing('activate', { session_id: sid }); saveAccess(j);
+      await refreshStatus();
+      openPay('Спасибо за покупку! Тариф «' + PLAN_NAMES[j.plan] + '» включён.');
+      $('pay-msg').classList.remove('warn');
+      return;
+    } catch (e) { alert('Не удалось активировать оплату: ' + e.message + '. Если деньги списались — напишите нам, мы поможем.'); }
+  }
+  const info = token && tokenInfo(token);
+  if (info && info.exp < Date.now() + 864e5) {
+    try { saveAccess(await billing('refresh')); } catch {}
+  }
+  await refreshStatus();
+})();
 
 // ---------- wiring ----------
 let tmr = null;

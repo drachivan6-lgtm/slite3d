@@ -1,0 +1,8 @@
+{
+  "name": "masterskaja3d",
+  "private": true,
+  "description": "3D-Мастерская: модели для 3D-печати по описанию и по фото",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

@@ -1,21 +1,8 @@
-// Netlify Function: turns a user's description into text-model settings (mode 'text')
-// or into JavaScript model code for the from-scratch engine (mode 'free').
+// Netlify Function: turns a description (mode 'free') or a photo (mode 'vision') into
+// JavaScript model code for the from-scratch engine. Daily limits depend on the subscription plan.
+import { PLANS, planOf, getUsage, addUsage, whoOf, left, stripeReady } from '../lib/billing.mjs';
 // Uses Groq (free tier) first, then OpenRouter free models as a fallback.
 // Keys live in Netlify environment variables: GROQ_API_KEY, OPENROUTER_API_KEY (optional).
-
-const SYSTEM = `Ты помощник сайта, который делает 3D-модели текста для 3D-печати (брелоки, таблички, надписи).
-По описанию пользователя верни ТОЛЬКО JSON-объект без пояснений с полями:
-{"text": string (сама надпись, до 40 символов),
- "font": одно из ["Russo One","Rubik Mono One","Comfortaa","Lobster","Caveat","Arial Black","Impact","Georgia"],
- "size": число 6-60 (размер шрифта в мм; для брелока обычно 10-16),
- "height": число 0.6-10 (высота букв в мм, обычно 1.5-3),
- "base": true/false (подложка под текстом; для брелоков и табличек true),
- "baseHeight": число 0.6-5 (толщина подложки, обычно 1.6-2.4),
- "padding": число 1-10 (отступ подложки, обычно 2-4),
- "loop": true/false (петелька для брелока/подвески),
- "reply": короткий дружелюбный ответ по-русски, 1 предложение}
-Если пользователь просит размер всей модели (например "5 см"), подбери size так, чтобы ширина надписи была примерно такой (ширина ≈ size × 0.6 × число букв).
-Красивые/рукописные шрифты: Lobster, Caveat. Строгие: Russo One, Arial Black. Округлые: Comfortaa.`;
 
 // ---------- Режим «С нуля»: ИИ пишет код модели ----------
 const SYSTEM_FREE = `Ты опытный 3D-дизайнер и инженер 3D-печати. По описанию пользователя ты пишешь JavaScript-код,
@@ -164,44 +151,63 @@ async function callOpenRouter(messages) {
   return parseJSON(j.choices?.[0]?.message?.content);
 }
 
-export default async (req) => {
+const LIMIT_MSG = {
+  models: 'На сегодня бесплатные новые модели закончились',
+  edits: 'На сегодня изменения моделей закончились',
+  fixes: 'Слишком много попыток за сегодня',
+};
+
+export default async (req, context) => {
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
   let body = {};
   try { body = await req.json(); } catch {}
   const prompt = String(body.prompt || '').trim().slice(0, 1500);
+
+  // --- тариф и лимиты ---
+  // пока оплата не подключена — лимитов нет (всем как «Про»)
+  const enforce = stripeReady();
+  const { plan, sub } = enforce ? planOf(req) : { plan: 'pro', sub: null };
+  const P = PLANS[plan];
+  const who = whoOf(req, context, sub);
+  const usage = await getUsage(who);
+
   if (body.mode === 'vision') {
+    if (!P.photo) return json({ error: '3D по фото доступно в тарифе «Про»', limit: true, need: 'pro', ...left(plan, usage) }, 402);
+    if ((usage.models || 0) >= P.models) return json({ error: LIMIT_MSG.models, limit: true, need: 'pro', ...left(plan, usage) }, 402);
     const image = String(body.image || '');
     if (!/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > 3_000_000) return json({ error: 'нужна картинка до 2 МБ' }, 400);
     try { return json({ description: await callGroqVision(image, prompt.slice(0, 300)) }); }
     catch (e) { console.log('vision failed:', e.message); return json({ error: 'ИИ не смог разобрать фото, попробуйте ещё раз' }, 503); }
   }
-  const free = body.mode === 'free';
-  if (!prompt && !(free && body.error)) return json({ error: 'пустой запрос' }, 400);
+  if (body.mode !== 'free') return json({ error: 'неизвестный режим' }, 400);
+  if (!prompt && !body.error) return json({ error: 'пустой запрос' }, 400);
 
-  let messages;
-  if (free) {
-    const prev = String(body.code || '').slice(0, 12000);
-    const err = String(body.error || '').slice(0, 600);
-    let user = '';
-    if (prev) user += 'ПРЕДЫДУЩИЙ КОД:\n' + prev + '\n\n';
-    if (err) user += 'ОШИБКА ПРИ СБОРКЕ: ' + err + '\nИсправь код.\n\n';
-    user += prev ? 'ЗАДАЧА (изменить модель): ' + (prompt || 'исправь ошибку') : 'ЗАДАЧА: ' + prompt;
-    messages = [{ role: 'system', content: SYSTEM_FREE }, { role: 'user', content: user }];
-  } else {
-    messages = [{ role: 'system', content: SYSTEM }, { role: 'user', content: prompt.slice(0, 300) }];
+  // что считаем: новая модель, изменение или исправление ошибки
+  const kind = body.error ? 'fixes' : (body.code ? 'edits' : 'models');
+  const limitOf = k => k === 'fixes' ? (P.models + P.edits) * 2 : P[k];
+  if ((usage[kind] || 0) >= limitOf(kind)) {
+    return json({ error: LIMIT_MSG[kind], limit: true, need: plan === 'free' ? 'basic' : 'pro', ...left(plan, usage) }, 402);
   }
+
+  const prev = String(body.code || '').slice(0, 12000);
+  const err = String(body.error || '').slice(0, 600);
+  let user = '';
+  if (prev) user += 'ПРЕДЫДУЩИЙ КОД:\n' + prev + '\n\n';
+  if (err) user += 'ОШИБКА ПРИ СБОРКЕ: ' + err + '\nИсправь код.\n\n';
+  user += prev ? 'ЗАДАЧА (изменить модель): ' + (prompt || 'исправь ошибку') : 'ЗАДАЧА: ' + prompt;
+  const messages = [{ role: 'system', content: SYSTEM_FREE }, { role: 'user', content: user }];
 
   const errors = [];
   for (const fn of [callGroq, callOpenRouter]) {
     try {
-      if (free && fn === callOpenRouter && !body.fast) continue; // OpenRouter медленный — только при повторе
-      const out = await fn(messages, free, !!body.fast);
-      if (out && typeof out === 'object') {
-        if (free) {
-          if (typeof out.code === 'string' && out.code.includes('return')) return json(out);
-          errors.push(fn.name + ': no code');
-        } else return json({ params: out });
-      } else errors.push(fn.name + ': bad json');
+      if (fn === callOpenRouter && !body.fast) continue; // OpenRouter медленный — только при повторе
+      const out = await fn(messages, true, !!body.fast);
+      if (out && typeof out === 'object' && typeof out.code === 'string' && out.code.includes('return')) {
+        await addUsage(who, kind);
+        usage[kind] = (usage[kind] || 0) + 1;
+        return json({ ...out, usage: left(plan, usage) });
+      }
+      errors.push(fn.name + ': no code');
     } catch (e) { errors.push(e.message); }
   }
   console.log('AI failed:', errors.join('; '));
