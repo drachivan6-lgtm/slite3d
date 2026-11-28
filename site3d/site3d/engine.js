@@ -99,7 +99,8 @@ export function makeApi(wasm, opts = {}) {
     polygonPrism(sides = 6, r = 10, h = 5) { return Manifold.cylinder(pos(h), pos(r), pos(r), Math.max(3, sides | 0), true); },
     // выдавить многоугольник по точкам [[x,y],...] на высоту h (снизу z=0)
     prism(points, h = 5, twist = 0, scaleTop = 1) {
-      return shape2(fixWinding(points)).extrude(pos(h), twist ? 32 : 0, num(twist, 0), scaleTop);
+      const st = Array.isArray(scaleTop) ? [num(scaleTop[0], 1), num(scaleTop[1], 1)] : [num(scaleTop, 1), num(scaleTop, 1)];
+      return shape2(fixWinding(points)).extrude(pos(h), twist ? 32 : 0, num(twist, 0), st);
     },
     // профиль [[радиус, высота], ...] вращается вокруг оси Z (вазы, чашки, бутылки)
     revolve(profile, degrees = 360) {
